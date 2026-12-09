@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KDC STK Count</title>
+<meta name="theme-color" content="#FBF9F4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-kdc.png">
+<link rel="icon" type="image/png" href="icon-kdc-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KDC STK Count">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Sans+Lao:wght@400;600;700&display=swap">
+<style>
+/* Look from the design canvas: cream ground, black ink, thick black borders with hard shadows,
+   yellow for the main action, green for found, coral for wrong park. Archivo + Noto Sans Lao. */
+:root{--bg:#FBF9F4;--ink:#000;--mute:#4A4A4A;--grey:#8A8A8A;--line:#E2DED4;--off:#F1EEE6;--yel:#FFCF1F;--grn:#3CC23F;--lgrn:#B9F0B4;--red:#FF5A6E;--pink:#FFE3E7;--dred:#B0102A;--soft:#F3F4F6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,'Noto Sans Lao',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.nb{border:2.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);background:#fff}
+button.nb:active:not(:disabled),label.nb:active,a.nb:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.ib{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;color:var(--ink);text-decoration:none}
+.ib.sm{width:44px;height:44px}
+.lang{height:48px;min-width:48px;padding:0 10px;font-size:15px;font-weight:700}
+.btn{min-height:56px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:800;text-decoration:none;width:100%}
+.btn.yel{background:var(--yel)}.btn.blk{background:var(--ink);color:#fff}
+.btn.sm{min-height:48px;width:auto;font-size:14px;font-weight:700}
+.btn:disabled{border-color:var(--grey);box-shadow:none;background:#EDEAE2;color:var(--mute);cursor:default}
+.dash{min-height:48px;border:2.5px dashed var(--ink);border-radius:12px;background:transparent;font-size:15px;font-weight:700;width:100%}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px}
+h1,h2,h3,p{margin:0}
+.hero{font-size:40px;font-weight:800;line-height:1.02;letter-spacing:-.03em;white-space:pre-line}
+h2{font-size:22px;font-weight:800}
+.card{padding:14px}
+.card h3{font-size:18px;font-weight:800}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.fld input,.fld select{height:48px;border:2.5px solid var(--ink);border-radius:12px;padding:0 12px;font-size:16px;font-weight:500;color:var(--ink);background:#fff;width:100%}
+.err{color:var(--dred);font-size:14px;font-weight:600}
+.loading{padding:80px 20px;text-align:center;color:var(--mute)}
+
+/* top bars */
+.topbar{display:flex;align-items:center;gap:8px;padding:12px 16px 14px;border-bottom:2.5px solid var(--ink);background:var(--bg);position:sticky;top:0;z-index:5;padding-top:calc(12px + env(safe-area-inset-top))}
+.topbar{padding-left:max(16px,calc((100% - 568px)/2));padding-right:max(16px,calc((100% - 568px)/2))}
+.topbar .tt{flex:1;display:flex;flex-direction:column}
+.topbar h1{font-size:18px;font-weight:800}
+.topbar p{font-size:12px;color:var(--mute)}
+
+/* home */
+.logo{width:48px;height:48px;border-radius:12px;box-shadow:4px 4px 0 var(--ink);display:block}
+.cont{display:flex;align-items:stretch;gap:12px;text-decoration:none;color:var(--ink);background:none;border:0;padding:0;width:100%;text-align:left}
+.cont .a{flex:1;min-height:64px;display:flex;flex-direction:column;justify-content:center;padding:8px 14px}
+.cont .a b{font-size:16px;font-weight:800}
+.cont .a span{font-size:13px;font-weight:600;color:var(--mute)}
+.cont .p{width:64px;flex:none;background:var(--yel);display:flex;align-items:center;justify-content:center}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.room{position:relative;display:block;width:100%;border:0;background:transparent;padding:14px 4px 4px 0;text-align:left}
+.room .tab{position:absolute;top:0;left:10px;width:52%;height:20px;border:2.5px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
+.room .body{position:relative;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:12px;background:var(--off)}
+.room[aria-pressed=true] .body{background:#fff}
+.room .box{width:34px;height:34px;border:2.5px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff}
+.room .code{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room:active .body{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.closed{min-height:64px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;width:100%;text-align:left}
+.closed b{font-size:16px;font-weight:800;display:block}
+.closed span{font-size:13px;font-weight:600;color:var(--mute)}
+.badge{height:28px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;font-size:12px;font-weight:700;display:flex;align-items:center;white-space:nowrap;flex:none}
+.badge.r{background:var(--red)}.badge.g{background:var(--lgrn)}.badge.y{background:var(--yel)}
+
+/* start */
+.center{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;position:relative}
+.center .lang{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;height:36px;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+.bigicon{width:112px;height:112px;border-radius:26px;box-shadow:6px 6px 0 var(--ink);margin-bottom:22px}
+.login{width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px}
+
+/* import */
+.fileic{width:44px;height:44px;flex:none;border-radius:12px;background:var(--lgrn);display:flex;align-items:center;justify-content:center}
+.cols{list-style:none;margin:0;padding:0;font-size:13px}
+.cols li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cols li:last-child{border-bottom:0}
+.cols b{font-weight:700}
+.info{display:flex;gap:10px;background:var(--yel);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4}
+.info.red{background:var(--pink);color:var(--dred)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;background:var(--soft)}
+.tile b{font-size:22px;font-weight:700}.tile span{font-size:13px;font-weight:600}.tile small{font-size:12px;color:var(--mute)}
+.tile.g{background:var(--lgrn)}.tile.r{background:var(--pink)}.tile.r b,.tile.r span{color:var(--dred)}
+details summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer}
+.chg{font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+
+/* count */
+.count{height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;position:relative}
+.chead{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-direction:column;gap:12px}
+.chead h1{font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chead .sub{font-size:12px;font-weight:500;color:var(--mute)}
+.pill{height:30px;display:flex;align-items:center;padding:0 10px;border:2.5px solid var(--ink);border-radius:999px;background:var(--yel);font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.big{font-size:46px;font-weight:800;line-height:.95;letter-spacing:-.03em}
+.big .of{color:var(--grey)}.big small{font-size:20px;letter-spacing:0}
+.search{display:flex;gap:10px;margin:0}
+.search label{flex:1;height:56px;display:flex;align-items:center;gap:8px;padding:0 12px}
+.search label span{font-size:22px;font-weight:800}
+.search input{flex:1;border:0;outline:none;padding:0;background:transparent;font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:100%}
+.search input::placeholder{font-size:17px;letter-spacing:0;font-weight:500;text-transform:none;color:var(--grey)}
+.search .go{width:56px;height:56px;flex:none;background:var(--yel);display:flex;align-items:center;justify-content:center;padding:0}
+/* the message floats over the filters so nothing below it moves when it appears or goes */
+.flashslot{position:relative;height:0;margin:-6px 0 -6px}
+.flashslot .flash{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;box-shadow:3px 3px 0 var(--ink)}
+.flash{font-size:14px;font-weight:700;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px}
+.flash.ok{background:var(--lgrn)}.flash.bad{background:var(--red)}.flash.info{background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 6px 0;scrollbar-width:none}
+.chip{height:40px;padding:0 12px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+.chip[aria-pressed=true]{background:var(--yel);box-shadow:3px 3px 0 var(--ink)}
+.chip.w[aria-pressed=true]{background:var(--red)}
+.list{list-style:none;margin:0;padding:4px 16px 16px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.car{display:flex;align-items:center;gap:2px;border:2.5px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:0 10px 0 2px;background:#fff}
+.car.w{background:var(--pink)}
+.tick{width:48px;height:66px;flex:none;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.tick span{width:30px;height:30px;border:2.5px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff}
+.car.f .tick span{background:var(--grn)}
+.cb{flex:1;min-height:66px;border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:8px;padding:0}
+.cb .t{flex:1;display:flex;flex-direction:column;gap:1px}
+.cb .l{display:flex;align-items:baseline;gap:8px}
+.cb .l4{font-size:24px;font-weight:800;letter-spacing:-.01em;flex:none}
+.cb .m{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb .s{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.car.w .cb .s{color:var(--dred);font-weight:700}
+.zp{flex:none;max-width:116px;height:30px;display:flex;align-items:center;padding:0 10px;border:2px solid var(--ink);border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff}
+.car.f .zp{background:var(--lgrn)}.car.w .zp{background:var(--red)}
+.bike{display:flex;flex-direction:column;gap:10px;border:2.5px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:12px;background:#fff}
+.bike b{font-size:18px;font-weight:800}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:52px;height:52px;font-size:26px;font-weight:800;padding:0}
+.qty input{width:80px;height:52px;text-align:center;font-size:22px;font-weight:800;border:2.5px solid var(--ink);border-radius:12px;background:var(--bg);-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.qty .of{font-size:15px;font-weight:700;margin-left:auto}
+.bar{height:8px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}.bar i{display:block;height:100%;background:var(--grn)}
+.empty{color:var(--mute);padding:20px 4px;list-style:none}
+.foot{height:calc(76px + env(safe-area-inset-bottom));flex:none;padding:0 16px env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2.5px solid var(--ink);background:#fff}
+.foot span{font-size:13px;font-weight:600}
+
+/* car panel */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet[hidden]{display:none}
+.sheet .bd{position:absolute;inset:0;border:0;background:rgba(0,0,0,.45);padding:0}
+.sheet section{position:relative;background:var(--bg);border-top:2.5px solid var(--ink);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-height:92dvh;overflow-y:auto;max-width:600px;width:100%;margin:0 auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.sheet section{animation:none}}
+.p4{font-size:52px;font-weight:800;line-height:.9;letter-spacing:-.03em}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:14px}
+dt{font-size:12px;font-weight:500;color:var(--mute)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.wrongbox{display:flex;align-items:center;gap:12px;background:var(--red);padding:12px 14px}
+.wrongbox strong{font-size:16px;font-weight:800;display:block}.wrongbox span{font-size:14px;font-weight:600}
+.sysbtn{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;text-align:left;width:100%}
+.sysbtn[aria-pressed=true]{background:var(--grn)}
+.sysbtn small{font-size:12px;font-weight:600;display:block}.sysbtn b{font-size:18px;font-weight:800}
+.zones{display:flex;flex-wrap:wrap;gap:10px}
+.zb{height:46px;border:2.5px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);background:#fff;font-size:14px;font-weight:700;padding:0 14px;white-space:nowrap}
+.zb[aria-pressed=true]{background:var(--red)}
+.zb.more{border-style:dashed;box-shadow:none;background:transparent}
+.allz{display:flex;flex-direction:column;gap:6px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:10px}
+.allz input{height:44px;border:2px solid var(--ink);border-radius:8px;padding:0 10px;font-size:16px;width:100%}
+.allz .lst{display:flex;flex-direction:column;max-height:200px;overflow-y:auto}
+.allz .lst button{min-height:44px;border:0;border-bottom:1.5px solid var(--line);background:transparent;font-size:15px;font-weight:600;text-align:left;padding:0 4px}
+
+/* report */
+.sum4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sum4 div{border:2.5px solid var(--ink);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px;background:#fff}
+.sum4 span{font-size:11px;color:var(--mute)}.sum4 b{font-size:22px;font-weight:700}
+.sum4 .g{background:var(--grn)}.sum4 .r{background:var(--red)}.sum4 .g span,.sum4 .r span{color:var(--ink)}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rl li:last-child{border-bottom:0}
+.rl .n{font-size:20px;font-weight:700;width:84px;flex:none}
+.rl .d{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
+.rl .d em{font-style:normal;font-weight:600}
+.rl .d em.r{color:var(--dred)}
+.dl{min-height:56px;border-radius:12px;border:2.5px solid var(--ink);padding:8px 14px;display:flex;align-items:center;gap:12px;background:#fff;width:100%;text-align:left}
+.dl b{font-size:15px;font-weight:600;display:block}.dl small{font-size:12px;color:var(--mute)}
+.memo{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;line-height:1.5;white-space:pre-line}
+.users li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.users li button{margin-left:auto}
+
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:#fff;padding:8px 8px 8px 16px;border-radius:12px;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px);font-size:15px;font-weight:600}
+#toast[hidden]{display:none}
+#toast button{background:none;border:2px solid #fff;color:#fff;border-radius:8px;min-height:40px;padding:0 12px;font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<main id="app"><p class="loading">Loading…</p></main>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const load=(a,b)=>new Promise(ok=>{const s=document.createElement('script');s.src=a;s.onload=ok;s.onerror=()=>{if(!b)return ok();const t=document.createElement('script');t.src=b;t.onload=ok;t.onerror=ok;document.head.appendChild(t)};document.head.appendChild(s)});
+load('vendor/xlsx.full.min.js',CDN+'xlsx/0.18.5/xlsx.full.min.js');
+load('vendor/jspdf.umd.min.js',CDN+'jspdf/2.5.1/jspdf.umd.min.js').then(()=>load('vendor/jspdf.plugin.autotable.min.js',CDN+'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));}
+</script>
+<script src="local-api.js"></script>
+<script>
+{
+/* ================= words (English / Lao) ================= */
+const T={
+en:{langBtn:'ລາວ',loading:'Loading…',upload:'Upload ERP list',uploadHint:'Excel file (.xls or .xlsx) exported from ERP',waitAdmin:'The admin has not uploaded the ERP list yet.',
+ setupTitle:'Create the admin account',setupHint:'First time on this server. This person can upload ERP lists, close counts and add users.',
+ loginTitle:'Log in',username:'Username',password:'Password',displayName:'Name shown on checked cars',login:'Log in',create:'Create admin',
+ hero:'Find every car.\nCheck every spot.',cont:'Continue {n}',progress:'{f} of {t} found, {w} wrong park',startedLine:'Started {t} by {by}',openWarn:'Still open with the old ERP list: {n}. A new file does not change an open count. Close it first, then start a new count after the import.',busyRoom:'{n} is already being counted. Opening it.',
+ delCount:'Delete this count',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
+ more:'Show all {n} showrooms',less:'Show fewer',cars:'{c} cars',start:'Start count, {c} cars',pickOne:'Pick at least one showroom',closedCounts:'Closed counts',
+ closedLine:'{f} of {t} found, {m} missing',allFound:'{f} of {t} found',wrongN:'{n} wrong park',noneYet:'None yet.',erpLine:'ERP list {d}, {n} cars',
+ updTitle:'Update ERP list',adminOnly:'Admin only',change:'Change',rowsRead:'{r} rows, {c} columns read',erpDate:'ERP report date',
+ colsMatched:'Columns matched, {a} of {b}',notFoundCol:'Not found',showroomInfo:'ShowRoom is the zone: {n} codes found ({list}). Cars in Shipping(CAR) are in transit. If one turns up in the yard, it shows as wrong park so the ERP gets updated.',
+ whatChanges:'What changes',newFrames:'New frames',joinNext:'Join the next count',updated:'Updated',updHint:'Showroom, status or booking',gone:'No longer in ERP',goneHint:'Flagged, kept in history',
+ unchanged:'Unchanged',nothing:'Nothing to do',seeChanged:'See the {n} changed frames',importN:'Import {n} cars',sameFile:'This exact file was already imported on {d}.',
+ checking:'Checking the file…',saving:'Saving…',imported:'ERP list saved: {n} cars.',
+ erpOf:'ERP list of',offline:'Offline, waiting',synced:'Synced',foundLow:'found',searchLabel:'Last 6 of frame',
+ all:'All',missing:'Missing',found:'Found',wrong:'Wrong park',bikes:'Motorbikes',noMatch:'No car ending in {q} on this list. Recheck the frame plate.',
+ manyMatch:'{n} cars end in {q}. Tap the right one.',already:'{q} already found by {by}, {z}',markedAt:'{q} found at {z}',wrongAt:'{q} WRONG PARK: ERP {a}, found {b}',
+ close:'Close count',report:'Report',engine:'Engine#',booking:'Booking#',where:'Where is it parked?',atSystem:'Where the ERP says',elsewhere:'Or somewhere else',
+ allN:'All {n}',searchZone:'Search all showrooms',note:'Note (optional)',checkedBy:'Checked by {by}, {at}',notChecked:'Not checked yet',notFound:'Not found',done:'Done',
+ erpSays:'ERP says ',notCounted:'Not counted yet',markFound:'Mark found',markNot:'Mark not found',undo:'Undo',changeSpot:'Change spot',
+ qtyBy:'Counted by quantity',ofN:'of {n}',lessOne:'One less',plusOne:'One more',closedRO:'This count is closed.',viewOnly:'Your role can view counts but not change them.',
+ repTitle:'{n}, Report',repMeta:'{d}, ERP list {e}',closedBy:', Closed {t} by {by}',stillOpen:', still open',erpTotal:'ERP total',
+ missingN:'Missing, {n}',wrongN2:'Wrong park, {n}',none:'None.',erpShowroom:'ERP showroom: {s}',byModel:'Motorbikes by model',
+ corrTitle:'Showroom corrections for ERP',corrText:'ShowRoom comes from the ERP, so a fix only sticks once the ERP is updated. This list shows Frame#, the ERP showroom and where the car was found, for the {n} wrong-park cars.',
+ corrBtn:'Export correction list (Excel)',corrNote:'The app marks these {n} as "waiting for ERP" and checks them again on the next import.',corrApplied:'{a} of {n} already fixed in the ERP.',
+ exportT:'Export',excelT:'Excel, same columns as ERP',pdfT:'PDF summary',exportNote:'In the Excel file, CHECK gets FOUND or MISSING, and REMARK FROM SR CHECKING gets the showroom it was found in plus any note.',
+ dirT:'Summary for Director',share:'Share summary + PDF',closeConfirm:'Tap again to close the count',closeHint:'Closing locks the count. Wrong-park cars become corrections for the ERP.',
+ closedOk:'Count closed.',waitSync:'Wait: {n} taps still need to sync.',copied:'Summary copied. PDF saved.',
+ account:'Account',role_admin:'Admin',role_checker:'Checker',role_manager:'Manager',logout:'Log out',users:'Users',addUser:'Add user',role:'Role',active:'Active',
+ newPw:'New password (leave empty to keep)',save:'Save',savedOk:'Saved.',back:'Back',home:'Home',lastLogin:'Last login {t}',never:'never',inactive:'inactive',edit:'Edit',
+ myPw:'Change my password',oldPw:'Current password',libLoading:'Still loading. Try again in a moment.',netErr:'No connection to the server.',
+ notOnList:'Not on this list',serverAddr:'Server address',
+ localTitle:'Your name',localHint:'This app works on this phone by itself. No server or internet needed. Your name is shown on the cars you check.',localStart:'Start',
+ localNote:'Data is kept on this phone only.',sample:'Try with sample data',sampleHint:'Demo: 220 made-up cars in 5 showrooms. Everything stays in this browser.',myName:'My name'},
+lo:{langBtn:'EN',loading:'ກຳລັງໂຫຼດ…',upload:'ອັບໂຫຼດລາຍການ ERP',uploadHint:'ໄຟລ໌ Excel (.xls ຫຼື .xlsx) ທີ່ export ຈາກ ERP',waitAdmin:'ແອັດມິນຍັງບໍ່ໄດ້ອັບໂຫຼດລາຍການ ERP.',
+ setupTitle:'ສ້າງບັນຊີແອັດມິນ',setupHint:'ເປີດໃຊ້ຄັ້ງທຳອິດ. ຄົນນີ້ອັບໂຫຼດລາຍການ ERP, ປິດການນັບ ແລະ ເພີ່ມຜູ້ໃຊ້ໄດ້.',
+ loginTitle:'ເຂົ້າສູ່ລະບົບ',username:'ຊື່ຜູ້ໃຊ້',password:'ລະຫັດຜ່ານ',displayName:'ຊື່ທີ່ສະແດງໃນລົດທີ່ກວດ',login:'ເຂົ້າສູ່ລະບົບ',create:'ສ້າງແອັດມິນ',
+ hero:'ຊອກລົດທຸກຄັນ.\nກວດທຸກບ່ອນຈອດ.',cont:'ນັບ {n} ຕໍ່',progress:'ພົບ {f} ຈາກ {t}, ຈອດຜິດບ່ອນ {w}',startedLine:'ເລີ່ມ {t} ໂດຍ {by}',openWarn:'ຍັງເປີດຢູ່ກັບລາຍການ ERP ເກົ່າ: {n}. ໄຟລ໌ໃໝ່ບໍ່ປ່ຽນການນັບທີ່ຍັງເປີດ. ປິດອັນນັ້ນກ່ອນ, ແລ້ວເລີ່ມນັບໃໝ່ຫຼັງນຳເຂົ້າ.',busyRoom:'{n} ກຳລັງນັບຢູ່ແລ້ວ. ເປີດອັນນັ້ນ.',
+ delCount:'ລຶບການນັບນີ້',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
+ more:'ສະແດງທັງໝົດ {n} ໂຊຣູມ',less:'ສະແດງໜ້ອຍລົງ',cars:'{c} ຄັນ',start:'ເລີ່ມນັບ, {c} ຄັນ',pickOne:'ເລືອກຢ່າງໜ້ອຍ 1 ໂຊຣູມ',closedCounts:'ການນັບທີ່ປິດແລ້ວ',
+ closedLine:'ພົບ {f} ຈາກ {t}, ຍັງບໍ່ພົບ {m}',allFound:'ພົບ {f} ຈາກ {t}',wrongN:'ຈອດຜິດບ່ອນ {n}',noneYet:'ຍັງບໍ່ມີ.',erpLine:'ລາຍການ ERP {d}, {n} ຄັນ',
+ updTitle:'ອັບເດດລາຍການ ERP',adminOnly:'ສະເພາະແອັດມິນ',change:'ປ່ຽນ',rowsRead:'ອ່ານ {r} ແຖວ, {c} ຖັນ',erpDate:'ວັນທີລາຍງານ ERP',
+ colsMatched:'ຖັນທີ່ກົງກັນ, {a} ຈາກ {b}',notFoundCol:'ບໍ່ພົບ',showroomInfo:'ShowRoom ແມ່ນບ່ອນຈອດ: ພົບ {n} ລະຫັດ ({list}). ລົດໃນ Shipping(CAR) ກຳລັງຂົນສົ່ງ. ຖ້າພົບຢູ່ໃນເດີ່ນ ຈະສະແດງວ່າຈອດຜິດບ່ອນ ເພື່ອໃຫ້ອັບເດດ ERP.',
+ whatChanges:'ມີຫຍັງປ່ຽນ',newFrames:'ເລກຖັງໃໝ່',joinNext:'ເຂົ້າໃນການນັບຄັ້ງຕໍ່ໄປ',updated:'ອັບເດດ',updHint:'ໂຊຣູມ, ສະຖານະ ຫຼື ການຈອງ',gone:'ບໍ່ມີໃນ ERP ແລ້ວ',goneHint:'ໝາຍໄວ້, ເກັບໃນປະຫວັດ',
+ unchanged:'ບໍ່ປ່ຽນ',nothing:'ບໍ່ຕ້ອງເຮັດຫຍັງ',seeChanged:'ເບິ່ງ {n} ເລກຖັງທີ່ປ່ຽນ',importN:'ນຳເຂົ້າ {n} ຄັນ',sameFile:'ໄຟລ໌ນີ້ນຳເຂົ້າແລ້ວເມື່ອ {d}.',
+ checking:'ກຳລັງກວດໄຟລ໌…',saving:'ກຳລັງບັນທຶກ…',imported:'ບັນທຶກລາຍການ ERP ແລ້ວ: {n} ຄັນ.',
+ erpOf:'ລາຍການ ERP ວັນທີ',offline:'ອອບໄລນ໌, ລໍຖ້າ',synced:'ຊິ້ງແລ້ວ',foundLow:'ພົບແລ້ວ',searchLabel:'ເລກຖັງ 6 ໂຕທ້າຍ',
+ all:'ທັງໝົດ',missing:'ຍັງບໍ່ພົບ',found:'ພົບແລ້ວ',wrong:'ຈອດຜິດບ່ອນ',bikes:'ລົດຈັກ',noMatch:'ບໍ່ມີລົດທີ່ລົງທ້າຍດ້ວຍ {q} ໃນລາຍການນີ້. ກວດເລກຖັງຄືນອີກຄັ້ງ.',
+ manyMatch:'ມີ {n} ຄັນລົງທ້າຍດ້ວຍ {q}. ແຕະຄັນທີ່ຖືກ.',already:'{q} ພົບແລ້ວໂດຍ {by}, {z}',markedAt:'{q} ພົບຢູ່ {z}',wrongAt:'{q} ຈອດຜິດບ່ອນ: ERP {a}, ພົບ {b}',
+ close:'ປິດການນັບ',report:'ລາຍງານ',engine:'ເລກຈັກ',booking:'ເລກຈອງ',where:'ລົດຈອດຢູ່ໃສ?',atSystem:'ຢູ່ບ່ອນຕາມ ERP',elsewhere:'ຫຼື ຢູ່ບ່ອນອື່ນ',
+ allN:'ທັງໝົດ {n}',searchZone:'ຄົ້ນຫາໂຊຣູມທັງໝົດ',note:'ໝາຍເຫດ (ບໍ່ບັງຄັບ)',checkedBy:'ກວດໂດຍ {by}, {at}',notChecked:'ຍັງບໍ່ໄດ້ກວດ',notFound:'ບໍ່ພົບ',done:'ສຳເລັດ',
+ erpSays:'ERP: ',notCounted:'ຍັງບໍ່ໄດ້ນັບ',markFound:'ໝາຍວ່າພົບແລ້ວ',markNot:'ໝາຍວ່າບໍ່ພົບ',undo:'ຍົກເລີກ',changeSpot:'ປ່ຽນບ່ອນ',
+ qtyBy:'ນັບເປັນຈຳນວນ',ofN:'ຈາກ {n}',lessOne:'ລົບ 1',plusOne:'ເພີ່ມ 1',closedRO:'ການນັບນີ້ປິດແລ້ວ.',viewOnly:'ບົດບາດຂອງທ່ານເບິ່ງໄດ້ ແຕ່ປ່ຽນບໍ່ໄດ້.',
+ repTitle:'{n}, ລາຍງານ',repMeta:'{d}, ລາຍການ ERP {e}',closedBy:', ປິດ {t} ໂດຍ {by}',stillOpen:', ຍັງເປີດຢູ່',erpTotal:'ທັງໝົດ ERP',
+ missingN:'ຍັງບໍ່ພົບ, {n}',wrongN2:'ຈອດຜິດບ່ອນ, {n}',none:'ບໍ່ມີ.',erpShowroom:'ໂຊຣູມ ERP: {s}',byModel:'ລົດຈັກຕາມລຸ້ນ',
+ corrTitle:'ແກ້ໄຂໂຊຣູມໃນ ERP',corrText:'ShowRoom ມາຈາກ ERP, ສະນັ້ນຕ້ອງອັບເດດໃນ ERP ຈຶ່ງຈະຖືກຕ້ອງ. ລາຍການນີ້ສະແດງເລກຖັງ, ໂຊຣູມ ERP ແລະ ບ່ອນທີ່ພົບ ຂອງລົດຈອດຜິດບ່ອນ {n} ຄັນ.',
+ corrBtn:'Export ລາຍການແກ້ໄຂ (Excel)',corrNote:'ແອັບໝາຍ {n} ຄັນນີ້ວ່າ "ລໍຖ້າ ERP" ແລະ ກວດຄືນເມື່ອນຳເຂົ້າຄັ້ງຕໍ່ໄປ.',corrApplied:'ແກ້ໃນ ERP ແລ້ວ {a} ຈາກ {n}.',
+ exportT:'Export',excelT:'Excel, ຖັນດຽວກັບ ERP',pdfT:'PDF ສະຫຼຸບ',exportNote:'ໃນ Excel, CHECK ຈະເປັນ FOUND ຫຼື MISSING, ແລະ REMARK FROM SR CHECKING ຈະເປັນໂຊຣູມທີ່ພົບ ພ້ອມໝາຍເຫດ.',
+ dirT:'ສະຫຼຸບສຳລັບຜູ້ອຳນວຍການ',share:'ແບ່ງປັນສະຫຼຸບ + PDF',closeConfirm:'ແຕະອີກຄັ້ງເພື່ອປິດການນັບ',closeHint:'ປິດແລ້ວຈະແກ້ບໍ່ໄດ້. ລົດຈອດຜິດບ່ອນຈະເປັນລາຍການແກ້ໄຂ ERP.',
+ closedOk:'ປິດການນັບແລ້ວ.',waitSync:'ລໍຖ້າ: ຍັງມີ {n} ລາຍການລໍຊິ້ງ.',copied:'ສຳເນົາສະຫຼຸບແລ້ວ. ບັນທຶກ PDF ແລ້ວ.',
+ account:'ບັນຊີ',role_admin:'ແອັດມິນ',role_checker:'ຜູ້ກວດ',role_manager:'ຜູ້ຈັດການ',logout:'ອອກຈາກລະບົບ',users:'ຜູ້ໃຊ້',addUser:'ເພີ່ມຜູ້ໃຊ້',role:'ບົດບາດ',active:'ໃຊ້ງານ',
+ newPw:'ລະຫັດຜ່ານໃໝ່ (ປ່ອຍວ່າງຖ້າບໍ່ປ່ຽນ)',save:'ບັນທຶກ',savedOk:'ບັນທຶກແລ້ວ.',back:'ກັບຄືນ',home:'ໜ້າຫຼັກ',lastLogin:'ເຂົ້າລະບົບລ່າສຸດ {t}',never:'ບໍ່ເຄີຍ',inactive:'ປິດໃຊ້',edit:'ແກ້ໄຂ',
+ myPw:'ປ່ຽນລະຫັດຜ່ານຂອງຂ້ອຍ',oldPw:'ລະຫັດຜ່ານປັດຈຸບັນ',libLoading:'ຍັງໂຫຼດຢູ່. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ.',netErr:'ເຊື່ອມຕໍ່ເຊີບເວີບໍ່ໄດ້.',
+ notOnList:'ບໍ່ມີໃນລາຍການນີ້',serverAddr:'ທີ່ຢູ່ເຊີບເວີ',
+ localTitle:'ຊື່ຂອງທ່ານ',localHint:'ແອັບນີ້ໃຊ້ໄດ້ໃນໂທລະສັບນີ້ເລີຍ. ບໍ່ຕ້ອງມີເຊີບເວີ ຫຼື ອິນເຕີເນັດ. ຊື່ຂອງທ່ານຈະສະແດງໃນລົດທີ່ທ່ານກວດ.',localStart:'ເລີ່ມ',
+ localNote:'ຂໍ້ມູນເກັບໄວ້ໃນໂທລະສັບນີ້ເທົ່ານັ້ນ.',sample:'ລອງດ້ວຍຂໍ້ມູນຕົວຢ່າງ',sampleHint:'ເດໂມ: ລົດສົມມຸດ 220 ຄັນ ໃນ 5 ໂຊຣູມ. ຂໍ້ມູນຢູ່ໃນບຣາວເຊີນີ້ເທົ່ານັ້ນ.',myName:'ຊື່ຂອງຂ້ອຍ'}
+};
+const LS={get(k){try{return JSON.parse(localStorage.getItem('kdc2:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kdc2:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('kdc2:'+k)}catch(e){}}};
+let lang=LS.get('lang')||'lo';
+const t=(k,v)=>{let s=(T[lang]&&T[lang][k])??T.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const nowStr=()=>{const d=new Date();return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,'0')}`};
+const hm=s=>String(s||'').slice(11,16);
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+const TABS=['#FFCF1F','#3CC23F','#FF5A6E','#7A6BF5','#B5E61D','#9A9A9A'];
+const I={
+ up:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M4 20h16"/></svg>',
+ back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ play:'<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+ check:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+ search:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
+ x:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ flag:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" style="flex:none"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
+ file:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>',
+ info:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+ dl:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+ share:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>',
+ user:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'};
+
+/* ================= server ================= */
+const S={view:'boot',me:null,home:null,draft:null,sess:null,filter:'all',q:'',open:null,showAllZ:false,zq:'',flash:null,showAllRooms:false,sel:new Set(LS.get('sel')||[]),users:null,editUser:null,err:'',busy:false,closeArm:0,delArm:0,offline:false};
+const LOCAL=!!window.KDC_LOCAL;
+async function call(method,url,body){
+  if(LOCAL){S.offline=false;try{return await KDC_LOCAL.call(method,url,body)}catch(e){throw{...(e||{}),status:e&&e.status,message:(e&&e.message)||String(e)}}}
+  let r;
+  try{r=await fetch('api/'+url,{method,headers:{'content-type':'application/json',...(LS.get('token')?{authorization:'Bearer '+LS.get('token')}:{})},body:body?JSON.stringify(body):undefined})}
+  catch(e){S.offline=true;throw{offline:true,message:t('netErr')}}
+  S.offline=false;
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&url!=='login'){LS.del('token');S.me=null;S.view='login';render();throw{message:j.error||'Please log in'}}
+  if(!r.ok)throw{...j,status:r.status,message:j.error||('Error '+r.status)};
+  return j;
+}
+const can=(...roles)=>S.me&&roles.includes(S.me.role);
+
+/* ================= toast ================= */
+let toastT;
+function toast(msg,acts){
+  const el=$('#toast');el.innerHTML=`<span>${esc(msg)}</span>${(acts||[]).map((a,i)=>`<button data-act="toastAct" data-i="${i}">${esc(a[0])}</button>`).join('')}`;
+  el.hidden=false;S.toastActs=acts||[];clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;S.toastActs=[]},acts&&acts.length?6000:3500);
+}
+
+/* ================= render ================= */
+function render(){
+  document.documentElement.lang=lang;
+  const v=S.view,app=$('#app');
+  app.innerHTML=v==='setup'?vSetup():v==='login'?vLogin():v==='start'?vStart():v==='home'?vHome():v==='import'?vImport():v==='count'?vCount():v==='report'?vReport():v==='account'?vAccount():`<p class="loading">${esc(S.msg||t('loading'))}</p>`;
+  if(v==='count'){renderList();renderSheet()}else $('#sheet').hidden=true;
+}
+const langBtn=(cls='')=>`<button type="button" class="nb lang ${cls}" data-act="lang" aria-label="Switch language">${t('langBtn')}</button>`;
+const fileInput=`<input type="file" id="file" accept=".xls,.xlsx" hidden>`;
+
+function vSetup(){
+  if(LOCAL)return`<div class="center">${langBtn()}<img src="icon-kdc-192.png" alt="KDC app icon" class="bigicon">
+  <form class="login" id="setupForm"><h1 style="font-size:26px;font-weight:800">${t('localTitle')}</h1><p class="small mute">${t('localHint')}</p>
+  <label class="fld">${t('displayName')}<input name="display_name" required autocomplete="name"></label>
+  ${S.err?`<p class="err">${esc(S.err)}</p>`:''}<button class="nb btn yel" ${S.busy?'disabled':''}>${t('localStart')}</button></form></div>`;
+  return`<div class="center">${langBtn()}<img src="icon-kdc-192.png" alt="KDC app icon" class="bigicon">
+  <form class="login" id="setupForm"><h1 style="font-size:26px;font-weight:800">${t('setupTitle')}</h1><p class="small mute">${t('setupHint')}</p>
+  <label class="fld">${t('displayName')}<input name="display_name" required autocomplete="name"></label>
+  <label class="fld">${t('username')}<input name="username" required autocapitalize="none" autocomplete="username"></label>
+  <label class="fld">${t('password')}<input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+  ${S.err?`<p class="err">${esc(S.err)}</p>`:''}<button class="nb btn yel" ${S.busy?'disabled':''}>${t('create')}</button></form></div>`;
+}
+function vLogin(){
+  return`<div class="center">${langBtn()}<img src="icon-kdc-192.png" alt="KDC app icon" class="bigicon">
+  <form class="login" id="loginForm"><h1 style="font-size:26px;font-weight:800">${t('loginTitle')}</h1>
+  <label class="fld">${t('username')}<input name="username" required autocapitalize="none" autocomplete="username" value="${esc(LS.get('lastUser')||'')}"></label>
+  <label class="fld">${t('password')}<input name="password" type="password" required autocomplete="current-password"></label>
+  ${S.err?`<p class="err">${esc(S.err)}</p>`:''}<button class="nb btn yel" ${S.busy?'disabled':''}>${t('login')}</button></form></div>`;
+}
+function vStart(){
+  return`<div class="center">${langBtn()}
+  <button type="button" class="nb ib" data-act="account" aria-label="${t('account')}" style="position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;width:36px;height:36px;box-shadow:3px 3px 0 #000">${I.user}</button>
+  <img src="icon-kdc-192.png" alt="KDC app icon" class="bigicon">
+  ${can('admin')?`<label class="nb btn yel" style="width:240px;height:64px;font-size:18px">${I.up.replace('stroke-width="2.6"','stroke-width="2.2"')}${t('upload')}${fileInput}</label>
+  <p class="small mute" style="text-align:center">${t('uploadHint')}</p>${LOCAL&&KDC_LOCAL.demo?`<button type="button" class="nb btn" style="width:240px" data-act="sample" ${S.busy?'disabled':''}>${t('sample')}</button><p class="small mute" style="text-align:center;max-width:300px">${t('sampleHint')}</p>`:''}`:`<p style="text-align:center;font-weight:700">${t('waitAdmin')}</p>`}</div>`;
+}
+function vHome(){
+  const h=S.home,open=h.sessions.filter(s=>s.status==='open'),closed=h.sessions.filter(s=>s.status==='closed');
+  const rooms=h.showrooms.filter(r=>r.cars>0),list=S.showAllRooms?rooms:rooms.slice(0,6);
+  const sel=[...S.sel].filter(id=>rooms.some(r=>r.id===id)),cars=rooms.filter(r=>sel.includes(r.id)).reduce((n,r)=>n+r.cars,0);
+  return`<div class="wrap stack" style="gap:22px">
+  <div class="row between"><img src="icon-kdc-192.png" alt="KDC" class="logo">
+   <div class="row">${langBtn()}${can('admin')?`<label class="nb ib" aria-label="${t('upload')}" title="${t('upload')}">${I.up}${fileInput}</label>`:''}
+   <button type="button" class="nb ib" data-act="account" aria-label="${t('account')}">${I.user}</button></div></div>
+  <h1 class="hero">${esc(t('hero'))}</h1>
+  ${open.map(s=>`<button type="button" class="cont" data-act="openS" data-id="${s.id}"><span class="nb a"><b>${esc(t('cont',{n:s.name}))}</b><span>${esc(t('progress',{f:s.found_count,t:s.total_cars,w:s.wrong_park_count}))}</span><span>${esc(t('startedLine',{t:String(s.started_at||'').slice(5,16).replace(/^(\d\d)-(\d\d)/,'$2/$1'),by:s.started_by_name||''}))}</span></span><span class="nb p">${I.play}</span></button>`).join('')}
+  ${can('admin','checker')?`<section class="stack">
+   <div class="row between" style="align-items:baseline"><h2>${t('newCount')}</h2><span class="small mute" style="font-weight:600">${esc(t('roomsSum',{n:sel.length,c:cars}))}</span></div>
+   <p class="small mute">${esc(t('erpLine',{d:h.import.erp_date,n:h.import.row_count}))}</p>
+   <div class="rooms">${list.map((r,i)=>{const on=sel.includes(r.id),tab=TABS[rooms.indexOf(r)%TABS.length];return`<button type="button" class="room" data-act="room" data-id="${r.id}" aria-pressed="${on}">
+    <span class="tab" style="background:${tab}"></span><span class="nb body"><span class="row"><span class="box" style="${on?'background:'+tab:''}">${on?I.check:''}</span><span class="small mute" style="font-weight:600">${esc(t('cars',{c:r.cars}))}</span></span>
+    <span class="code">${esc(r.code)}</span></span></button>`}).join('')}</div>
+   ${rooms.length>6?`<button type="button" class="dash" data-act="moreRooms">${esc(S.showAllRooms?t('less'):t('more',{n:rooms.length}))}</button>`:''}
+   ${sel.length?`<button type="button" class="nb btn blk" data-act="startCount" ${S.busy?'disabled':''}>${esc(t('start',{c:cars}))}</button>`:`<button type="button" class="nb btn" disabled>${t('pickOne')}</button>`}
+  </section>`:''}
+  <section class="stack"><h2>${t('closedCounts')}</h2>
+  ${closed.length?closed.slice(0,20).map(s=>`<button type="button" class="nb closed" data-act="openR" data-id="${s.id}"><span><b>${esc(String(s.closed_at||'').slice(0,10))} · ${esc(s.name)}</b><span>${esc(s.missing_count?t('closedLine',{f:s.found_count,t:s.total_cars,m:s.missing_count}):t('allFound',{f:s.found_count,t:s.total_cars}))}</span></span>
+   ${s.wrong_park_count?`<span class="badge r">${esc(t('wrongN',{n:s.wrong_park_count}))}</span>`:''}</button>`).join(''):`<p class="mute">${t('noneYet')}</p>`}</section></div>`;
+}
+
+/* ================= ERP import ================= */
+const ERP_COLS=[['frame_no','Frame#',['frame','frameno','vin']],['engine_no','Engine#',['engine','engineno']],['maker','Maker',['maker','make','brand']],['car_type','Car Type',['cartype','type']],
+ ['model','Model',['model']],['color','Color',['color','colour']],['gear','Gear',['gear']],['new_used','NEW/USED',['newused']],['showroom','ShowRoom',['showroom']],['erp_status','Status',['status']],['booking_no','Booking#',['booking','bookingno']],
+ ['check','CHECK',['check']],['remark','REMARK FROM SR CHECKING',['remarkfromsrchecking','remark']],['no','NO.',['no']]];
+const COL_USE={frame_no:'Key, last 6 for search',showroom:'Zone (system showroom)',engine_no:'Engine no.',maker:'Vehicle',car_type:'Vehicle (MC = motorbike)',model:'Vehicle',color:'Vehicle',gear:'Vehicle',new_used:'Vehicle',
+ erp_status:'ERP status',booking_no:'Shown on car panel',check:'Filled by the count on export',remark:'Filled by the count',no:'Ignored (row number)'};
+async function onFile(file){
+  if(!file)return;
+  if(!window.XLSX){toast(t('libLoading'));return}
+  S.view='loading';S.msg=t('checking');render();
+  try{
+    const buf=await file.arrayBuffer();
+    // crypto.subtle only exists on https or localhost; phones on plain http over Wi-Fi get a simple fingerprint instead
+    let sha;
+    if(window.crypto&&crypto.subtle)sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    else{const u=new Uint8Array(buf);let h1=0x811c9dc5,h2=0x01000193;for(let i=0;i<u.length;i++){h1=Math.imul(h1^u[i],16777619)>>>0;h2=Math.imul(h2+u[i],2654435761)>>>0}sha='fnv'+h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0')+u.length.toString(16)}
+    const wb=XLSX.read(buf,{type:'array'});
+    const sheet=wb.SheetNames.find(n=>n.trim().toLowerCase()==='main')||wb.SheetNames[0];
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,raw:false,defval:''});
+    const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+    let h=-1;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].some(c=>['frame','frameno','vin'].includes(norm(c)))){h=i;break}
+    if(h<0)throw new Error('No "Frame#" header in sheet "'+sheet+'"');
+    const idx={},colMap={};rows[h].forEach((c,i)=>{const n=norm(c);for(const [k,,al] of ERP_COLS)if(idx[k]==null&&al.includes(n)){idx[k]=i;colMap[String(c).trim()]=k}});
+    const cars=[],seen=new Set(),dups=[],odd=[];
+    for(const r of rows.slice(h+1)){
+      const f=String(r[idx.frame_no]??'').trim().toUpperCase();if(!f)continue;
+      if(seen.has(f)){dups.push(f);continue}seen.add(f);if(f.length!==17)odd.push(f);
+      const c={};for(const [k] of ERP_COLS.slice(0,11))c[k]=idx[k]==null?'':String(r[idx[k]]??'').trim();c.frame_no=f;cars.push(c);
+    }
+    let erpDate='';const m=file.name.match(/(\d{1,2})[.\-_](\d{1,2})[.\-_](\d{4})/);if(m)erpDate=`${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+    if(!erpDate){outer:for(const n of wb.SheetNames){for(const r of XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}).slice(0,12))for(const c of r){const x=String(c).match(/ERP date:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);if(x){erpDate=`${x[3]}-${pad(x[2])}-${pad(x[1])}`;break outer}}}}
+    if(!erpDate){const d=new Date();d.setDate(d.getDate()-1);erpDate=ymd(d)}
+    const warn=[];
+    if(odd.length)warn.push(`${odd.length} frame number${odd.length>1?'s are':' is'} not 17 characters: ${odd.slice(0,5).join(', ')}`);
+    if(dups.length)warn.push(`${dups.length} duplicate frame number${dups.length>1?'s':''} skipped: ${dups.slice(0,5).join(', ')}`);
+    const l4={};cars.forEach(c=>{const k=c.frame_no.slice(-6);l4[k]=(l4[k]||0)+1});const shared=Object.values(l4).filter(n=>n>1).reduce((a,n)=>a+n,0);
+    if(shared)warn.push(`${shared} cars share their last 6 digits with another car. The count screen asks you to tap the right one.`);
+    const preview=await call('POST','import/preview',{rows:cars,file_sha256:sha});
+    S.draft={fileName:file.name,sha,sheet,erpDate,cars,idx,colMap,headerCols:rows[h].filter(c=>String(c).trim()).length,warn,preview};
+    S.view='import';render();
+  }catch(e){toast((e.message||String(e)));await goHome()}
+}
+function vImport(){
+  const d=S.draft,p=d.preview,codes=[...new Set(d.cars.map(c=>c.showroom).filter(Boolean))];
+  const matched=ERP_COLS.filter(([k])=>d.idx[k]!=null).length;
+  return`<header class="topbar"><button type="button" class="nb ib sm" data-act="home" aria-label="${t('back')}">${I.back}</button>
+  <div class="tt"><h1>${t('updTitle')}</h1><p>${t('adminOnly')}</p></div></header>
+  <div class="wrap stack" style="gap:14px">
+  <section class="nb card row" style="gap:12px"><span class="fileic">${I.file}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.fileName)}</b><span class="small mute">${esc(t('rowsRead',{r:d.cars.length,c:d.headerCols}))}</span></span>
+   <label class="nb btn sm" style="box-shadow:none">${t('change')}${fileInput}</label></section>
+  ${(S.home&&S.home.sessions||[]).filter(x=>x.status==='open').length?`<div class="info red">${I.info}<span>${esc(t('openWarn',{n:S.home.sessions.filter(x=>x.status==='open').map(x=>x.name).join(', ')}))}</span></div>`:''}
+  ${p.same_file?`<div class="info red">${I.info}<span>${esc(t('sameFile',{d:String(p.same_file.imported_at).slice(0,16)}))}</span></div>`:''}
+  <label class="fld">${t('erpDate')}<input type="date" id="erpDate" value="${esc(d.erpDate)}"></label>
+  <section class="nb card stack" style="gap:10px"><h3>${esc(t('colsMatched',{a:matched,b:ERP_COLS.length}))}</h3>
+   <ul class="cols">${ERP_COLS.map(([k,label])=>`<li><b>${esc(label)}</b><span style="${d.idx[k]==null?'color:var(--dred);font-weight:700':k==='frame_no'||k==='showroom'?'font-weight:600':'color:var(--mute)'}">${d.idx[k]==null?t('notFoundCol'):esc(COL_USE[k])}</span></li>`).join('')}</ul>
+   <div class="info">${I.info}<span>${esc(t('showroomInfo',{n:codes.length,list:codes.slice(0,4).join(', ')+(codes.length>4?'…':'')}))}</span></div>
+   ${d.warn.map(w=>`<div class="info red">${I.info}<span>${esc(w)}</span></div>`).join('')}</section>
+  ${p.first_import?'':`<section class="nb card stack" style="gap:8px"><h3>${t('whatChanges')}</h3>
+   <div class="tiles"><div class="tile g"><b>${p.new_count}</b><span>${t('newFrames')}</span><small>${t('joinNext')}</small></div>
+   <div class="tile"><b>${p.updated_count}</b><span>${t('updated')}</span><small>${t('updHint')}</small></div>
+   <div class="tile r"><b>${p.removed_count}</b><span>${t('gone')}</span><small>${t('goneHint')}</small></div>
+   <div class="tile"><b>${p.unchanged_count}</b><span>${t('unchanged')}</span><small>${t('nothing')}</small></div></div>
+   ${p.changes.length?`<details><summary>${esc(t('seeChanged',{n:p.new_count+p.updated_count+p.removed_count}))}</summary>
+   ${p.changes.map(c=>`<div class="chg"><b>${esc(c.frame_no.slice(-6))}</b> ${esc(c.frame_no.slice(0,-6))} · ${esc(c.model||'')} · <b>${esc(c.type)}</b>${c.fields.length?' · '+c.fields.map(f=>esc(f.field+': '+(f.old||'—')+' → '+(f.new||'—'))).join(', '):c.showroom?' · '+esc(c.showroom):''}</div>`).join('')}</details>`:''}</section>`}
+  <button type="button" class="nb btn yel" data-act="doImport" ${S.busy?'disabled':''}>${esc(t('importN',{n:d.cars.length}))}</button></div>`;
+}
+async function doImport(){
+  const d=S.draft;d.erpDate=$('#erpDate').value||d.erpDate;S.busy=true;render();
+  try{const r=await call('POST','import',{rows:d.cars,file_name:d.fileName,file_sha256:d.sha,erp_date:d.erpDate,column_map:d.colMap});S.draft=null;S.busy=false;toast(t('imported',{n:r.rows}));await goHome()}
+  catch(e){S.busy=false;toast(e.message);render()}
+}
+
+/* ================= counting: state, offline queue, sync ================= */
+let queue=LS.get('queue')||[],flushing=false,pollT=null;
+function applyEv(it,e,me){
+  if(e.action==='set_note'){it.note=e.note;return}
+  if(it.checked_at&&e.device_time<it.checked_at)return;
+  if(e.action==='mark_not_found'){it.found=0;it.actual_showroom_id=null}
+  else{it.found=1;it.actual_showroom_id=e.showroom_id||it.expected_showroom_id}
+  it.checked_at=e.device_time;it.checked_by_name=me;
+}
+function addEvent(e){
+  const s=S.sess;if(!s)return;
+  if(s.session.status==='closed'){toast(t('closedRO'));return false}
+  if(!can('admin','checker')){toast(t('viewOnly'));return false}
+  e={client_op_id:uuid(),device_time:nowStr(),session_id:s.session.id,...e};
+  if(e.action==='set_qty'){const q=s.qty.get(e.model);if(q){q.counted=e.counted;q.counted_at=e.device_time;q.counted_by_name=S.me.display_name}}
+  else{const it=s.items.get(e.item_id);if(it)applyEv(it,e,S.me.display_name)}
+  queue.push(e);LS.set('queue',queue);cacheSess();flush();return true;
+}
+async function flush(){
+  if(flushing||!queue.length)return;flushing=true;
+  try{
+    while(queue.length){
+      const sid=queue[0].session_id,batch=queue.filter(e=>e.session_id===sid).slice(0,100);
+      try{
+        const r=await call('POST',`sessions/${sid}/events`,{events:batch});
+        const ids=new Set(batch.map(e=>e.client_op_id));queue=queue.filter(e=>!ids.has(e.client_op_id));LS.set('queue',queue);
+        if(S.sess&&S.sess.session.id===sid)mergeItems(r.items||[]);
+      }catch(e){
+        if(e.offline)break;
+        // the server refused (closed count, no right): drop these taps so the rest can go
+        const ids=new Set(batch.map(e=>e.client_op_id));queue=queue.filter(x=>!ids.has(x.client_op_id));LS.set('queue',queue);toast(e.message);
+        if(S.sess)await loadSess(S.sess.session.id,true);
+      }
+    }
+  }finally{flushing=false;if(S.view==='count')renderHead()}
+}
+setInterval(flush,8000);addEventListener('online',flush);
+function mergeItems(items,qty){
+  const s=S.sess;if(!s)return;
+  for(const it of items)s.items.set(it.id,it);
+  for(const it of s.items.values())it.l6=String(it.frame_no).slice(-6); // checkers search by the last 6 frame characters
+  for(const q of qty||[])s.qty.set(q.model,q);
+  // keep my taps that are still waiting to be sent
+  for(const e of queue)if(e.session_id===s.session.id){if(e.action==='set_qty'){const q=s.qty.get(e.model);if(q)q.counted=e.counted}else{const it=s.items.get(e.item_id);if(it)applyEv(it,e,S.me.display_name)}}
+  cacheSess();
+}
+function cacheSess(){const s=S.sess;if(s)LS.set('sess:'+s.session.id,{session:s.session,items:[...s.items.values()],qty:[...s.qty.values()],since:s.since})}
+async function loadSess(id,quiet){
+  let d;
+  try{d=await call('GET','sessions/'+id)}catch(e){d=LS.get('sess:'+id);if(!d){toast(e.message);return false}d.server_time=d.since}
+  const sh=S.showrooms||LS.get('showrooms')||[];
+  S.sess={session:d.session,items:new Map(d.items.map(i=>[i.id,i])),qty:new Map(d.qty.map(q=>[q.model,q])),since:d.server_time,showrooms:new Map(sh.map(r=>[r.id,r]))};
+  mergeItems([]);
+  if(!quiet){S.filter='all';S.q='';S.open=null;S.flash=null}
+  return true;
+}
+async function poll(){
+  clearTimeout(pollT);
+  if(S.view==='count'||S.view==='report'){
+    const s=S.sess;
+    if(s&&!document.hidden){try{const d=await call('GET',`sessions/${s.session.id}/changes?since=${encodeURIComponent(s.since)}`);s.since=d.server_time;const was=s.session.status;s.session=d.session;mergeItems(d.items,d.qty);
+      if(d.items.length||d.qty.length||was!==d.session.status){if(S.view==='count'){renderHead();renderList();if(S.open&&!(document.activeElement&&document.activeElement.id==='note'))renderSheet()}else render()}}catch(e){if(S.view==='count')renderHead()}}
+  }
+  pollT=setTimeout(poll,document.hidden?15000:3000);
+}
+async function openSession(id,view){
+  S.view='loading';S.msg=t('loading');render();
+  await loadShowrooms();
+  if(!await loadSess(id)){await goHome();return}
+  S.view=view||'count';render();if(S.view==='count')focusQ();poll();
+}
+async function loadShowrooms(){try{const r=await call('GET','showrooms');S.showrooms=r.showrooms;LS.set('showrooms',r.showrooms)}catch(e){S.showrooms=LS.get('showrooms')||[]}}
+const code=id=>{const r=S.sess&&S.sess.showrooms.get(id);return r?r.code:'—'};
+const isWrong=it=>!!(it.found&&it.actual_showroom_id&&it.expected_showroom_id&&it.actual_showroom_id!==it.expected_showroom_id);
+function totals(){
+  const s=S.sess,items=[...s.items.values()];let total=items.length,found=0,wrong=0;
+  for(const it of items){if(it.found)found++;if(isWrong(it))wrong++}
+  for(const q of s.qty.values()){total+=q.expected;found+=Math.min(q.counted,q.expected)}
+  return{total,found,missing:total-found,wrong,items};
+}
+
+/* ================= count screen ================= */
+function vCount(){
+  const s=S.sess,ses=s.session,ro=ses.status==='closed'||!can('admin','checker');
+  return`<div class="count"><header class="chead" id="chead"></header><ul class="list" id="list"></ul>
+  <footer class="foot"><span>${esc(S.me.display_name)}, ${esc(t('role_'+S.me.role))}</span>
+  <button type="button" class="nb btn sm blk" data-act="toReport">${ses.status==='open'&&can('admin')?t('close'):t('report')}</button></footer></div>`;
+}
+function renderHead(){
+  const h=$('#chead');if(!h)return;
+  const s=S.sess,c=totals(),pend=queue.filter(e=>e.session_id===s.session.id).length,hasQ=s.qty.size>0;
+  const counts={all:c.items.length,missing:c.items.filter(i=>!i.found).length,found:c.items.filter(i=>i.found).length,wrong:c.wrong};
+  const keep=document.activeElement&&document.activeElement.id==='q';
+  h.innerHTML=`<div class="row"><button type="button" class="nb ib sm" data-act="home" aria-label="${t('home')}">${I.back}</button>
+   <div style="flex:1"><h1>${esc(s.session.name)}</h1><p class="sub">${t('erpOf')} ${esc(s.session.erp_date)}${s.session.status==='closed'?' · '+esc(t('closedRO')):''}</p></div>
+   ${pend||S.offline?`<span class="pill">${t('offline')} ${pend}</span>`:''}${langBtn('ib sm').replace('lang ib sm','lang sm')}</div>
+  <div class="row between" style="align-items:flex-end"><p class="big">${c.found}<span class="of">/${c.total}</span><small> ${t('foundLow')}</small></p>${pend||S.offline?'':`<span class="small mute" style="font-weight:600;padding-bottom:6px">${t('synced')}</span>`}</div>
+  <form class="search" id="sform" autocomplete="off"><label class="nb"><span aria-hidden="true">#</span><input id="q" inputmode="numeric" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="${t('searchLabel')}" placeholder="${t('searchLabel')}" value="${esc(S.q)}"></label>
+  <button type="submit" class="nb go" aria-label="${t('searchLabel')}">${I.search}</button></form>
+  <div class="flashslot">${S.flash?`<p class="flash ${S.flash.k}" role="status">${esc(S.flash.m)}</p>`:''}</div>
+  <div class="chips">${[['all',t('all')],['missing',t('missing')],['found',t('found')],['wrong',t('wrong')],...(hasQ?[['bikes',t('bikes')]]:[])].map(([k,l])=>`<button type="button" class="chip ${k==='wrong'?'w':''}" data-act="filter" data-v="${k}" aria-pressed="${S.filter===k}">${esc(l)}${k==='bikes'?'':' '+counts[k]}</button>`).join('')}</div>`;
+  if(keep){const q=$('#q');q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}
+}
+function renderList(){
+  renderHead();
+  const l=$('#list');if(!l)return;
+  const s=S.sess,ro=s.session.status==='closed'||!can('admin','checker');
+  if(S.filter==='bikes'){
+    l.innerHTML=[...s.qty.values()].map(q=>{const pct=q.expected?Math.min(100,Math.round(q.counted/q.expected*100)):0;return`<li class="bike"><div class="row between"><span><b>${esc(q.model)}</b><br><span class="small mute">${esc(q.maker||'')} · ${t('qtyBy')}${q.counted_by_name?' · '+esc(q.counted_by_name)+' '+esc(hm(q.counted_at)):''}</span></span></div>
+     <div class="qty"><button type="button" class="nb" data-act="qm" data-v="${esc(q.model)}" aria-label="${esc(t('lessOne')+' '+q.model)}" ${ro?'disabled':''}>−</button>
+     <input type="number" inputmode="numeric" min="0" data-qm="${esc(q.model)}" value="${q.counted}" aria-label="${esc(q.model)}" ${ro?'readonly':''}>
+     <button type="button" class="nb" data-act="qp" data-v="${esc(q.model)}" aria-label="${esc(t('plusOne')+' '+q.model)}" ${ro?'disabled':''}>+</button><span class="of">${esc(t('ofN',{n:q.expected}))}</span></div>
+     <span class="bar"><i style="width:${pct}%"></i></span></li>`}).join('');
+    return;
+  }
+  const q=S.q.trim().toUpperCase(),f=S.filter;
+  let rows=[...s.items.values()].filter(it=>f==='all'||(f==='missing'&&!it.found)||(f==='found'&&it.found)||(f==='wrong'&&isWrong(it)));
+  if(q)rows=rows.filter(it=>it.frame_no.includes(q));
+  rows.sort((a,b)=>(q?(b.frame_no.endsWith(q)-a.frame_no.endsWith(q)):0)||a.l6.localeCompare(b.l6)||a.frame_no.localeCompare(b.frame_no));
+  if(!rows.length){l.innerHTML=`<li class="empty">${q?esc(t('noMatch',{q})):t('none')}</li>`;return}
+  const max=S.limit||300;
+  l.innerHTML=rows.slice(0,max).map(it=>{
+    const w=isWrong(it),sub=w?t('erpSays')+code(it.expected_showroom_id):it.found?`${it.color||''}, ${it.checked_by_name||''} ${hm(it.checked_at)}`:`${it.color||''}, ${t('notCounted')}`;
+    return`<li class="car ${it.found?'f':''} ${w?'w':''}"><button type="button" class="tick" data-act="tick" data-id="${it.id}" aria-label="${esc((it.found?t('markNot'):t('markFound'))+' '+it.l6)}" ${ro?'disabled':''}><span>${it.found?I.check:''}</span></button>
+    <button type="button" class="cb" data-act="car" data-id="${it.id}"><span class="t"><span class="l"><span class="l4">${esc(it.l6)}</span><span class="m">${esc(it.model||'')}</span></span><span class="s">${esc(sub)}</span></span>
+    <span class="zp">${esc(code(it.found?it.actual_showroom_id:it.expected_showroom_id))}</span></button></li>`}).join('')+(rows.length>max?`<li><button type="button" class="dash" data-act="moreRows">${esc(t('allN',{n:rows.length}))}</button></li>`:'');
+}
+function focusQ(){const q=$('#q');if(q&&!S.open)q.focus({preventScroll:true})}
+function setFlash(k,m){S.flash={k,m};clearTimeout(S.flashT);S.flashT=setTimeout(()=>{S.flash=null;renderHead()},3500)}
+function markFound(it,shId){
+  const before={found:it.found,actual:it.actual_showroom_id};
+  if(!addEvent({action:'mark_found',item_id:it.id,showroom_id:shId||it.expected_showroom_id}))return;
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+  const undo=()=>addEvent(before.found?{action:'set_showroom',item_id:it.id,showroom_id:before.actual}:{action:'mark_not_found',item_id:it.id});
+  return undo;
+}
+// Typing the 6th character with exactly one match marks the car found where the ERP says.
+function quick(q){
+  const s=S.sess,hits=[...s.items.values()].filter(it=>it.l6===q);
+  if(hits.length===1){
+    const it=hits[0];
+    if(it.found){setFlash('info',t('already',{q,by:it.checked_by_name||'',z:code(it.actual_showroom_id)}))}
+    else{const undo=markFound(it);if(!undo)return;setFlash('ok',t('markedAt',{q,z:code(it.expected_showroom_id)}));
+      toast(`${q} ${it.model||''}`,[[t('undo'),()=>{undo();renderList()}],[t('changeSpot'),()=>{S.open=it.id;S.showAllZ=false;renderSheet()}]])}
+    S.q='';renderList();focusQ();return;
+  }
+  if(hits.length>1){setFlash('info',t('manyMatch',{n:hits.length,q}));renderHead();return}
+  setFlash('bad',t('noMatch',{q}));renderHead();
+}
+function renderSheet(){
+  const sh=$('#sheet'),s=S.sess;
+  if(!S.open||!s){sh.hidden=true;sh.innerHTML='';return}
+  const it=s.items.get(S.open);if(!it){S.open=null;sh.hidden=true;return}
+  const ro=s.session.status==='closed'||!can('admin','checker'),w=isWrong(it),atSys=!!(it.found&&it.actual_showroom_id===it.expected_showroom_id);
+  const quickZ=s.session.showroom_ids.filter(id=>id!==it.expected_showroom_id);
+  if(w&&!quickZ.includes(it.actual_showroom_id))quickZ.unshift(it.actual_showroom_id);
+  const zq=S.zq.trim().toUpperCase(),allZ=[...s.showrooms.values()].filter(r=>!zq||r.code.toUpperCase().includes(zq));
+  sh.innerHTML=`<button type="button" class="bd" data-act="closeCar" aria-label="Close car panel"></button>
+  <section aria-label="Car details" role="dialog" aria-modal="true">
+   <div class="row between" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:2px"><h2 class="p4">${esc(it.l6)}</h2>
+    <span class="small mute" style="font-weight:500">${esc(it.frame_no.slice(0,-6))}<strong style="color:#000">${esc(it.l6)}</strong></span>
+    <p style="margin-top:2px;font-size:16px;font-weight:700">${esc([it.model,it.color,it.gear].filter(Boolean).join(', '))}</p></div>
+    <button type="button" class="nb ib sm" data-act="closeCar" aria-label="${t('done')}">${I.x}</button></div>
+   <dl><div><dt>${t('engine')}</dt><dd>${esc(it.engine_no||'—')}</dd></div><div><dt>${t('booking')}</dt><dd>${esc(it.booking_no||'—')}</dd></div></dl>
+   ${w?`<div class="nb wrongbox" role="status">${I.flag}<span><strong>${t('wrong')}</strong><span>${esc(code(it.expected_showroom_id))} → ${esc(code(it.actual_showroom_id))}</span></span></div>`:''}
+   <div class="stack" style="gap:10px"><b style="font-size:16px;font-weight:800">${t('where')}</b>
+    <button type="button" class="nb sysbtn" data-act="pickZ" data-z="${it.expected_showroom_id||''}" aria-pressed="${atSys}" ${ro?'disabled':''}><span><small>${t('atSystem')}</small><b>${esc(code(it.expected_showroom_id))}</b></span>${I.check.replace('width="18" height="18"','width="22" height="22"')}</button>
+    <span class="small mute" style="font-weight:600">${t('elsewhere')}</span>
+    <div class="zones">${quickZ.map(id=>`<button type="button" class="zb" data-act="pickZ" data-z="${id}" aria-pressed="${!!(it.found&&it.actual_showroom_id===id)}" ${ro?'disabled':''}>${esc(code(id))}</button>`).join('')}
+     ${S.showAllZ?'':`<button type="button" class="zb more" data-act="allZ" ${ro?'disabled':''}>${esc(t('allN',{n:s.showrooms.size}))}</button>`}</div>
+    ${S.showAllZ?`<div class="allz"><label class="fld" style="color:#000">${t('searchZone')}<input id="zq" value="${esc(S.zq)}" placeholder="YARD-A, SR-NORTH" autocomplete="off"></label>
+     <div class="lst">${allZ.map(r=>`<button type="button" data-act="pickZ" data-z="${r.id}">${esc(r.code)}</button>`).join('')}</div></div>`:''}</div>
+   <label class="fld" style="color:#000">${t('note')}<input id="note" value="${esc(it.note||'')}" ${ro?'readonly':''}></label>
+   <div class="row between"><span class="small mute" style="font-size:12px">${esc(it.found?t('checkedBy',{by:it.checked_by_name||'',at:String(it.checked_at||'').slice(0,16)}):t('notChecked'))}</span>
+    <div class="row" style="flex:none">${it.found&&!ro?`<button type="button" class="nb btn sm" data-act="unfind">${t('notFound')}</button>`:''}<button type="button" class="nb btn sm blk" data-act="closeCar">${t('done')}</button></div></div>
+  </section>`;
+  sh.hidden=false;
+}
+function closeCar(){S.open=null;S.showAllZ=false;S.zq='';renderSheet();renderList();focusQ()}
+
+/* ================= report ================= */
+function fileBase(){const s=S.sess.session,codes=s.showroom_ids.map(code).join('_').replace(/[^A-Za-z0-9_-]+/g,'').slice(0,80);return `${String(s.closed_at||s.started_at).slice(0,10).replace(/-/g,'')}_Stock_Count_${codes||'All'}`}
+function summaryText(){
+  const s=S.sess.session,c=totals(),miss=c.items.filter(i=>!i.found),wr=c.items.filter(isWrong);
+  return[`Stock count ${s.name}, ${String(s.closed_at||s.started_at).slice(0,10)} (ERP ${s.erp_date})`,`Found ${c.found}/${c.total}, Missing ${c.missing}, Wrong park ${c.wrong}`,
+   miss.length?`Missing: ${miss.slice(0,30).map(i=>i.l6+' '+(i.model||'').split(' ')[0]).join(', ')}${miss.length>30?' …':''}`:'',
+   ...[...S.sess.qty.values()].filter(q=>q.counted<q.expected).map(q=>`${q.model}: ${q.counted}/${q.expected}`),
+   wr.length?`Wrong park: ${wr.slice(0,30).map(i=>i.l6+' '+code(i.expected_showroom_id)+'→'+code(i.actual_showroom_id)).join(', ')}`:''].filter(Boolean).join('\n');
+}
+function vReport(){
+  const s=S.sess,ses=s.session,c=totals(),miss=c.items.filter(i=>!i.found).sort((a,b)=>a.l6.localeCompare(b.l6)),wr=c.items.filter(isWrong).sort((a,b)=>a.l6.localeCompare(b.l6));
+  const corr=S.corr,armed=S.closeArm>Date.now();
+  return`<header class="topbar" style="flex-direction:column;align-items:stretch;gap:14px"><div class="row"><button type="button" class="nb ib sm" data-act="${ses.status==='open'?'toCount':'home'}" aria-label="${t('back')}">${I.back}</button>
+  <div class="tt"><h1>${esc(t('repTitle',{n:ses.name}))}</h1><p>${esc(t('repMeta',{d:String(ses.closed_at||ses.started_at).slice(0,10),e:ses.erp_date}))}${ses.status==='closed'?esc(t('closedBy',{t:hm(ses.closed_at),by:ses.closed_by_name||''})):esc(t('stillOpen'))}</p></div></div>
+  <div class="sum4"><div><span>${t('erpTotal')}</span><b>${c.total}</b></div><div class="g"><span>${t('found')}</span><b>${c.found}</b></div><div><span>${t('missing')}</span><b>${c.missing}</b></div><div class="r"><span>${t('wrong')}</span><b>${c.wrong}</b></div></div></header>
+  <div class="wrap stack" style="gap:14px">
+  ${ses.status==='open'&&can('admin')?`<section class="nb card stack" style="gap:10px"><p class="small mute">${t('closeHint')}</p><button type="button" class="nb btn ${armed?'yel':'blk'}" data-act="closeS" ${S.busy?'disabled':''}>${armed?t('closeConfirm'):t('close')}</button></section>
+  <section class="nb card stack" style="gap:10px"><p class="small mute">${t('delHint')}</p><button type="button" class="nb btn" style="${S.delArm>Date.now()?'background:var(--red)':''}" data-act="delS" ${S.busy?'disabled':''}>${S.delArm>Date.now()?t('delConfirm'):t('delCount')}</button></section>`:''}
+  <section class="nb card stack" style="gap:8px"><h3>${esc(t('missingN',{n:miss.length}))}</h3>${miss.length?`<ul class="rl">${miss.map(i=>`<li><span class="n">${esc(i.l6)}</span><span class="d"><span>${esc([i.model,i.color,i.booking_no].filter(x=>x&&x!=='—').join(', '))}</span><em>${esc(t('erpShowroom',{s:code(i.expected_showroom_id)}))}</em></span></li>`).join('')}</ul>`:`<p class="mute">${t('none')}</p>`}</section>
+  ${s.qty.size?`<section class="nb card stack" style="gap:8px"><h3>${t('byModel')}</h3><ul class="rl">${[...s.qty.values()].map(q=>`<li><span class="n" style="width:auto;min-width:64px">${q.counted}/${q.expected}</span><span class="d"><span style="color:#000;font-weight:700">${esc(q.model)}</span>${q.counted<q.expected?`<em class="r">${esc(t('missing'))} ${q.expected-q.counted}</em>`:''}</span></li>`).join('')}</ul></section>`:''}
+  <section class="nb card stack" style="gap:8px"><h3 style="color:var(--dred)">${esc(t('wrongN2',{n:wr.length}))}</h3>${wr.length?`<ul class="rl">${wr.map(i=>`<li><span class="n">${esc(i.l6)}</span><span class="d"><span>${esc([i.model,i.color,(i.checked_by_name||'')+' '+hm(i.checked_at),i.note].filter(Boolean).join(', '))}</span><em class="r">${esc(code(i.expected_showroom_id))} → ${esc(code(i.actual_showroom_id))}</em></span></li>`).join('')}</ul>`:`<p class="mute">${t('none')}</p>`}</section>
+  ${ses.status==='closed'&&can('admin')&&corr&&corr.length?`<section class="nb card stack" style="gap:10px"><div class="row between" style="align-items:baseline"><h3 style="font-size:15px;font-weight:700">${t('corrTitle')}</h3><span class="small mute" style="font-weight:600">${t('adminOnly')}</span></div>
+   <p class="small mute" style="line-height:1.45">${esc(t('corrText',{n:corr.length}))}</p>
+   <button type="button" class="nb btn sm" style="width:100%" data-act="corrX">${t('corrBtn')}</button>
+   <p class="small mute" style="font-size:12px">${esc(t('corrNote',{n:corr.filter(x=>x.status==='pending_erp').length}))}${corr.some(x=>x.status==='applied')?' '+esc(t('corrApplied',{a:corr.filter(x=>x.status==='applied').length,n:corr.length})):''}</p></section>`:''}
+  <section class="nb card stack" style="gap:10px"><h3>${t('exportT')}</h3>
+   <button type="button" class="dl" data-act="xlsx">${I.dl}<span><b>${t('excelT')}</b><small>${esc(fileBase())}.xlsx</small></span></button>
+   <button type="button" class="dl" data-act="pdf">${I.dl}<span><b>${t('pdfT')}</b><small>${esc(fileBase())}.pdf</small></span></button>
+   <p class="small mute" style="font-size:12px;line-height:1.45">${t('exportNote')}</p></section>
+  <section class="nb card stack" style="gap:10px"><h3>${t('dirT')}</h3><div class="memo">${esc(summaryText())}</div>
+   <button type="button" class="nb btn yel" data-act="share">${I.share}${t('share')}</button></section></div>`;
+}
+async function openReport(id){
+  if(!S.sess||S.sess.session.id!==id){S.view='loading';render();await loadShowrooms();if(!await loadSess(id)){await goHome();return}}
+  S.corr=null;S.view='report';render();poll();
+  if(S.sess.session.status==='closed'&&can('admin')){try{S.corr=(await call('GET',`sessions/${id}/corrections`)).corrections;if(S.view==='report')render()}catch(e){}}
+}
+const remark=i=>!i.found?(i.note||''):[`Found ${code(i.actual_showroom_id)}${isWrong(i)?' (ERP '+code(i.expected_showroom_id)+')':''}`,i.note].filter(Boolean).join(', ');
+function buildXlsx(){
+  const s=S.sess,items=[...s.items.values()].sort((a,b)=>a.l6.localeCompare(b.l6)),wb=XLSX.utils.book_new();
+  const head=['NO.','Frame#','Engine#','Maker','Car Type','Model','Color','Gear','NEW/USED','ShowRoom','Status','Booking#','CHECK','REMARK FROM SR CHECKING','Checked by','Checked at'];
+  const main=[head,...items.map((i,n)=>[n+1,i.frame_no,i.engine_no||'',i.maker||'',i.car_type||'',i.model||'',i.color||'',i.gear||'',i.new_used||'',code(i.expected_showroom_id),i.expected_erp_status||'',i.booking_no||'',i.found?'FOUND':'MISSING',remark(i),i.found?i.checked_by_name||'':'',i.found?String(i.checked_at||'').slice(0,16):''])];
+  const ws=XLSX.utils.aoa_to_sheet(main);ws['!cols']=head.map((_,i)=>({wch:i===1?20:i===13?40:12}));XLSX.utils.book_append_sheet(wb,ws,'Main');
+  if(s.qty.size)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Model','Maker','In ERP','Counted','Missing','Counted by','Counted at'],...[...s.qty.values()].map(q=>[q.model,q.maker||'',q.expected,q.counted,Math.max(q.expected-q.counted,0),q.counted_by_name||'',String(q.counted_at||'').slice(0,16)])]),'Motorbikes');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summaryText().split('\n').map(l=>[l])),'Summary');
+  return XLSX.write(wb,{bookType:'xlsx',type:'array'});
+}
+function buildPdf(){
+  const{jsPDF}=window.jspdf,d=new jsPDF({unit:'pt',format:'a4'}),s=S.sess,c=totals();
+  const ascii=v=>String(v??'').replace(/[^\x20-\x7E]/g,'?'); // the PDF font has no Lao letters
+  d.setFontSize(15);d.text(ascii(`Stock count ${s.session.name}`),40,44);d.setFontSize(10);
+  const lines=[`Date ${String(s.session.closed_at||s.session.started_at).slice(0,10)}, ERP list ${s.session.erp_date}`,`Found ${c.found} / ${c.total}   Missing ${c.missing}   Wrong park ${c.wrong}`,s.session.status==='closed'?`Closed ${String(s.session.closed_at).slice(0,16)} by ${s.session.closed_by_name||''}`:'Count still open'];
+  lines.forEach((l,i)=>d.text(ascii(l),40,64+i*14));let y=64+lines.length*14;
+  const tbl=(title,head,body)=>{if(!body.length)return;if(y>720){d.addPage();y=40}d.setFontSize(12);d.text(`${title} (${body.length})`,40,y+16);d.autoTable({startY:y+24,head:[head],body:body.map(r=>r.map(ascii)),styles:{fontSize:8,cellPadding:3},headStyles:{fillColor:[0,0,0]},margin:{left:40,right:40}});y=d.lastAutoTable.finalY+12};
+  const items=[...s.items.values()].sort((a,b)=>a.l6.localeCompare(b.l6));
+  tbl('Missing',['Frame#','Model','Color','ERP showroom','Booking#','Note'],items.filter(i=>!i.found).map(i=>[i.frame_no,i.model||'',i.color||'',code(i.expected_showroom_id),i.booking_no||'',i.note||'']));
+  tbl('Wrong park',['Frame#','Model','ERP showroom','Found in','Checked by','Note'],items.filter(isWrong).map(i=>[i.frame_no,i.model||'',code(i.expected_showroom_id),code(i.actual_showroom_id),(i.checked_by_name||'')+' '+String(i.checked_at||'').slice(0,16),i.note||'']));
+  tbl('Motorbikes by model',['Model','Maker','In ERP','Counted','Missing'],[...s.qty.values()].map(q=>[q.model,q.maker||'',q.expected,q.counted,Math.max(q.expected-q.counted,0)]));
+  return d.output('arraybuffer');
+}
+function download(name,data){
+  // inside the Android app the file goes to Downloads through the app (WebView cannot save blob: links)
+  if(window.AndroidApp&&AndroidApp.saveFile){const u=new Uint8Array(data);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+    AndroidApp.saveFile(name,btoa(s),name.endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const logExport=(kind,file)=>call('POST',`sessions/${S.sess.session.id}/exports`,{kind,file_name:file}).catch(()=>{});
+async function share(){
+  if(!window.jspdf){toast(t('libLoading'));return}
+  const name=fileBase()+'.pdf',pdf=buildPdf(),text=summaryText();logExport('pdf',name);
+  try{const f=new File([pdf],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text)}catch(e){}
+  download(name,pdf);toast(t('copied'));
+}
+async function closeS(){
+  if(S.closeArm<Date.now()){S.closeArm=Date.now()+4000;render();setTimeout(()=>{if(S.view==='report')render()},4100);return}
+  const pend=queue.filter(e=>e.session_id===S.sess.session.id).length;if(pend){toast(t('waitSync',{n:pend}));flush();return}
+  S.busy=true;S.closeArm=0;render();
+  try{await call('POST',`sessions/${S.sess.session.id}/close`);toast(t('closedOk'));await loadSess(S.sess.session.id,true);S.busy=false;await openReport(S.sess.session.id)}
+  catch(e){S.busy=false;toast(e.message);render()}
+}
+async function delS(){
+  if(S.delArm<Date.now()){S.delArm=Date.now()+4000;render();setTimeout(()=>{if(S.view==='report')render()},4100);return}
+  const sid=S.sess.session.id;S.busy=true;S.delArm=0;render();
+  try{await call('POST',`sessions/${sid}/delete`);queue=queue.filter(e=>e.session_id!==sid);LS.set('queue',queue);LS.del('sess:'+sid);S.sess=null;S.busy=false;toast(t('deletedOk'));clearTimeout(pollT);await goHome()}
+  catch(e){S.busy=false;toast(e.message);render()}
+}
+function exportCorr(){
+  const c=S.corr||[],name=fileBase().replace('_Stock_Count_','_Showroom_Corrections_')+'.xlsx',wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Frame#','Model','Color','ERP ShowRoom','Found in','Checked by','Checked at','Note','Status'],...c.map(x=>[x.frame_no,x.model||'',x.color||'',x.from_code||'',x.to_code,x.checked_by_name||'',String(x.checked_at||'').slice(0,16),x.note||'',x.status==='applied'?'Fixed in ERP':'Waiting for ERP'])]),'Corrections');
+  download(name,XLSX.write(wb,{bookType:'xlsx',type:'array'}));logExport('corrections',name);
+}
+
+/* ================= account and users ================= */
+function vAccount(){
+  if(LOCAL)return`<header class="topbar"><button type="button" class="nb ib sm" data-act="home" aria-label="${t('back')}">${I.back}</button><div class="tt"><h1>${t('account')}</h1><p>${esc(S.me.display_name)}</p></div>${langBtn()}</header>
+  <div class="wrap stack" style="gap:14px"><section class="nb card stack"><h3>${t('myName')}</h3><form id="nameForm" class="stack"><label class="fld">${t('displayName')}<input name="display_name" required value="${esc(S.me.display_name)}"></label>
+  <button class="nb btn sm" style="width:100%">${t('save')}</button></form></section><p class="small mute">${t('localNote')}</p></div>`;
+  const u=S.users,e=S.editUser;
+  return`<header class="topbar"><button type="button" class="nb ib sm" data-act="home" aria-label="${t('back')}">${I.back}</button><div class="tt"><h1>${t('account')}</h1><p>${esc(S.me.display_name)} · ${esc(t('role_'+S.me.role))}</p></div>${langBtn()}</header>
+  <div class="wrap stack" style="gap:14px">
+  <section class="nb card stack"><h3>${t('myPw')}</h3><form id="pwForm" class="stack"><label class="fld">${t('oldPw')}<input name="old_password" type="password" required autocomplete="current-password"></label>
+   <label class="fld">${t('password')}<input name="password" type="password" required minlength="6" autocomplete="new-password"></label><button class="nb btn sm" style="width:100%">${t('save')}</button></form></section>
+  ${can('admin')?`<section class="nb card stack"><h3>${e&&e.id?t('edit')+': '+esc(e.username):t('addUser')}</h3>
+   <form id="userForm" class="stack">
+    <label class="fld">${t('displayName')}<input name="display_name" required value="${esc(e&&e.display_name||'')}"></label>
+    ${e&&e.id?'':`<label class="fld">${t('username')}<input name="username" required autocapitalize="none" autocomplete="off"></label>`}
+    <label class="fld">${t('role')}<select name="role">${['checker','admin','manager'].map(r=>`<option value="${r}" ${(e&&e.role||'checker')===r?'selected':''}>${t('role_'+r)}</option>`).join('')}</select></label>
+    <label class="fld">${e&&e.id?t('newPw'):t('password')}<input name="password" type="password" ${e&&e.id?'':'required'} minlength="6" autocomplete="new-password"></label>
+    ${e&&e.id?`<label class="row" style="font-weight:600"><input type="checkbox" name="is_active" ${e.is_active?'checked':''} style="width:22px;height:22px"> ${t('active')}</label>`:''}
+    <div class="row"><button class="nb btn sm yel" style="flex:1">${t('save')}</button>${e&&e.id?`<button type="button" class="nb btn sm" data-act="cancelEdit">${t('back')}</button>`:''}</div></form></section>
+  <section class="nb card"><h3>${t('users')}</h3><ul class="rl users">${(u||[]).map(x=>`<li><span class="d"><b style="color:#000;font-size:15px">${esc(x.display_name)}</b><span>${esc(x.username)} · ${esc(t('role_'+x.role))}${x.is_active?'':' · '+t('inactive')} · ${esc(t('lastLogin',{t:x.last_login_at?String(x.last_login_at).slice(0,16):t('never')}))}</span></span>
+   <button type="button" class="nb btn sm" data-act="editUser" data-id="${x.id}">${t('edit')}</button></li>`).join('')}</ul></section>`:''}
+  ${window.AndroidApp?`<button type="button" class="nb btn" data-act="server">${t('serverAddr')}<span class="small mute" style="font-weight:600">${esc(AndroidApp.serverAddress())}</span></button>`:''}
+  <button type="button" class="nb btn" data-act="logout">${t('logout')}</button></div>`;
+}
+async function openAccount(){S.view='account';S.editUser=null;render();if(can('admin')){try{S.users=(await call('GET','users')).users;render()}catch(e){}}}
+
+/* ================= navigation ================= */
+async function goHome(){
+  S.sess=S.sess&&S.view==='count'?S.sess:S.sess;S.open=null;
+  try{S.home=await call('GET','home');LS.set('home',S.home)}catch(e){S.home=LS.get('home');if(!S.home){S.view='loading';S.msg=e.message;render();return}}
+  S.view=S.home.import?'home':'start';render();window.scrollTo(0,0);
+}
+async function setLang(l){lang=l;LS.set('lang',l);if(S.me){S.me.language=l;call('PUT','me',{language:l}).catch(()=>{})}render()}
+async function afterLogin(r){LS.set('token',r.token);S.me=r.me;lang=r.me.language||lang;LS.set('lang',lang);S.err='';S.busy=false;await goHome()}
+
+/* ================= events ================= */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act,v=b.dataset.v,id=Number(b.dataset.id);
+  switch(a){
+    case'lang':setLang(lang==='en'?'lo':'en');break;
+    case'home':clearTimeout(pollT);await goHome();break;
+    case'account':openAccount();break;
+    case'room':S.sel.has(id)?S.sel.delete(id):S.sel.add(id);LS.set('sel',[...S.sel]);render();break;
+    case'sample':{S.busy=true;render();try{const d=new Date();d.setDate(d.getDate()-1);const r=await call('POST','import',{rows:KDC_LOCAL.sampleRows(),file_name:'Sample ERP.xlsx',file_sha256:'sample',erp_date:ymd(d)});toast(t('imported',{n:r.rows}))}catch(err){toast(err.message)}S.busy=false;await goHome();break}
+    case'moreRooms':S.showAllRooms=!S.showAllRooms;render();break;
+    case'startCount':{S.busy=true;render();try{const r=await call('POST','sessions',{showroom_ids:[...S.sel]});S.sel.clear();LS.set('sel',[]);S.busy=false;await openSession(r.id)}catch(err){S.busy=false;if(err.session_id){S.sel.clear();LS.set('sel',[]);toast(t('busyRoom',{n:err.session_name}));await openSession(err.session_id);break}toast(err.message);render()}break}
+    case'openS':openSession(id);break;
+    case'openR':openReport(id);break;
+    case'doImport':doImport();break;
+    case'filter':S.filter=v;S.limit=300;renderList();break;
+    case'moreRows':S.limit=1e9;renderList();break;
+    case'tick':{const it=S.sess.items.get(id);if(!it)break;if(it.found){const prev=it.actual_showroom_id;if(addEvent({action:'mark_not_found',item_id:id}))toast(`${it.l6} ${t('notFound')}`,[[t('undo'),()=>{addEvent({action:'set_showroom',item_id:id,showroom_id:prev});renderList()}]])}else{const undo=markFound(it);if(undo)toast(`${it.l6} ${t('found')}`,[[t('undo'),()=>{undo();renderList()}]])}renderList();break}
+    case'car':S.open=id;S.showAllZ=false;S.zq='';renderSheet();break;
+    case'closeCar':closeCar();break;
+    case'pickZ':{const it=S.sess.items.get(S.open),z=Number(b.dataset.z);if(it&&z){if(addEvent({action:'set_showroom',item_id:it.id,showroom_id:z})){if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}S.showAllZ=false;S.zq='';renderSheet();renderList()}}break}
+    case'allZ':S.showAllZ=true;renderSheet();setTimeout(()=>$('#zq')&&$('#zq').focus(),30);break;
+    case'unfind':{const it=S.sess.items.get(S.open);if(it&&addEvent({action:'mark_not_found',item_id:it.id})){renderSheet();renderList()}break}
+    case'qm':case'qp':{const q=S.sess.qty.get(v);if(q&&addEvent({action:'set_qty',model:v,counted:Math.max(0,q.counted+(a==='qp'?1:-1))})){if(a==='qp'&&navigator.vibrate)try{navigator.vibrate(15)}catch(err){}renderList()}break}
+    case'toReport':openReport(S.sess.session.id);break;
+    case'toCount':S.view='count';render();focusQ();break;
+    case'closeS':closeS();break;
+    case'delS':delS();break;
+    case'xlsx':if(!window.XLSX){toast(t('libLoading'));break}{const n=fileBase()+'.xlsx';download(n,buildXlsx());logExport('excel',n)}break;
+    case'pdf':if(!window.jspdf){toast(t('libLoading'));break}{const n=fileBase()+'.pdf';download(n,buildPdf());logExport('pdf',n)}break;
+    case'share':share();break;
+    case'corrX':if(!window.XLSX){toast(t('libLoading'));break}exportCorr();break;
+    case'toastAct':{const f=S.toastActs&&S.toastActs[Number(b.dataset.i)];$('#toast').hidden=true;S.toastActs=[];if(f)f[1]();break}
+    case'editUser':S.editUser=(S.users||[]).find(x=>x.id===id)||null;render();window.scrollTo(0,0);break;
+    case'server':if(window.AndroidApp)AndroidApp.changeServer();break;
+    case'cancelEdit':S.editUser=null;render();break;
+    case'logout':try{await call('POST','logout')}catch(err){}LS.del('token');S.me=null;S.view='login';render();break;
+  }
+});
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.id==='file'){onFile(x.files[0]);x.value=''}
+  else if(x.dataset&&x.dataset.qm!=null){addEvent({action:'set_qty',model:x.dataset.qm,counted:Math.max(0,Math.min(9999,Math.round(Number(x.value)||0)))});renderList()}
+  else if(x.id==='note'&&S.open){const it=S.sess.items.get(S.open);const n=x.value.trim().slice(0,500);if(it&&n!==(it.note||''))addEvent({action:'set_note',item_id:it.id,note:n})}
+});
+document.addEventListener('input',e=>{
+  const x=e.target;
+  if(x.id==='q'){S.q=x.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,17);S.limit=300;if(S.filter==='bikes')S.filter='all';renderList();if(S.q.length===6&&S.sess.session.status==='open'&&can('admin','checker'))quick(S.q)}
+  else if(x.id==='zq'){S.zq=x.value;const pos=x.selectionStart;renderSheet();const z=$('#zq');if(z){z.focus();try{z.setSelectionRange(pos,pos)}catch(err){}}}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,fd=Object.fromEntries(new FormData(f));
+  if(f.id==='sform'){
+    const q=S.q;if(!q)return;const hits=[...S.sess.items.values()].filter(it=>it.frame_no.endsWith(q));const any=hits.length?hits:[...S.sess.items.values()].filter(it=>it.frame_no.includes(q));
+    if(any.length===1){S.open=any[0].id;S.q='';S.showAllZ=false;renderList();renderSheet()}else if(!any.length){setFlash('bad',t('noMatch',{q}));renderHead()}
+  }
+  else if(f.id==='loginForm'||f.id==='setupForm'){
+    S.busy=true;S.err='';render();LS.set('lastUser',fd.username);
+    try{await afterLogin(await call('POST',f.id==='loginForm'?'login':'setup',{...fd,language:lang}))}catch(err){S.busy=false;S.err=err.message;render()}
+  }
+  else if(f.id==='nameForm'){try{S.me=(await call('PUT','me',{display_name:fd.display_name})).me;LS.set('me',S.me);toast(t('savedOk'));render()}catch(err){toast(err.message)}}
+  else if(f.id==='pwForm'){try{await call('PUT','me',fd);toast(t('savedOk'));f.reset()}catch(err){toast(err.message)}}
+  else if(f.id==='userForm'){
+    const ed=S.editUser;
+    try{
+      if(ed&&ed.id)await call('PUT','users/'+ed.id,{display_name:fd.display_name,role:fd.role,password:fd.password||undefined,is_active:!!fd.is_active});
+      else await call('POST','users',{display_name:fd.display_name,username:fd.username,role:fd.role,password:fd.password,language:lang});
+      toast(t('savedOk'));S.editUser=null;S.users=(await call('GET','users')).users;render();
+    }catch(err){toast(err.message)}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open)closeCar();if(e.key==='Enter'&&e.target.closest&&e.target.closest('label.nb')&&e.target.closest('label.nb').querySelector('#file'))e.target.closest('label.nb').querySelector('#file').click()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();if(S.view==='count'||S.view==='report')poll()}});
+
+// Android back button: close the car panel, then go home; only leave the app from home.
+window.kdcBack=()=>{if(S.open){closeCar();return true}if(['count','report','import','account'].includes(S.view)){clearTimeout(pollT);goHome();return true}return false};
+/* ================= start ================= */
+async function init(){
+  if(!LOCAL&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  try{
+    const st=await call('GET','status');
+    if(!st.has_users){S.view='setup';render();return}
+    if(!st.me){S.view='login';render();return}
+    S.me=st.me;lang=st.me.language||lang;LS.set('lang',lang);LS.set('me',st.me);
+  }catch(e){
+    // no signal: open with what this phone already has
+    S.me=LS.get('me');if(!S.me||!LS.get('token')){S.view='loading';S.msg=e.message;render();return}
+  }
+  await goHome();flush();
+}
+init();
+}
+</script>
+</body>
+</html>

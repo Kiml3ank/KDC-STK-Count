@@ -1,0 +1,16 @@
+# data and private notes: never on GitHub
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.xls
+*.xlsx
+NOTES-AND-NEXT-PLAN.md
+prototype-v1-backup/
+
+# builds
+*.apk
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+.idea/

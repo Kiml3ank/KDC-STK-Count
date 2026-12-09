@@ -1,0 +1,14 @@
+{
+  "name": "KDC STK Count",
+  "short_name": "KDC STK Count",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF9F4",
+  "theme_color": "#FBF9F4",
+  "icons": [
+    { "src": "icon-kdc-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-kdc-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
