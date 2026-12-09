@@ -1,5 +1,5 @@
 // Keeps the app shell on the phone so it opens with weak or no signal.
-const CACHE = 'yard-count-v14';
+const CACHE = 'yard-count-v15';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-kdc-192.png', 'icon-kdc-512.png', 'apple-touch-icon-kdc.png',
   'local-api.js', 'vendor/xlsx.full.min.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
