@@ -51,7 +51,7 @@ flowchart TD
 
    The cars join the same list, the ticks so far stay, and phones already counting get the new cars on their own.
 4. **Drag and drop on the home screen:** hold a showroom folder until it lifts, then drag it.
-   - **Free folder onto a count:** that showroom joins the count.
+   - **Free folder (from New count) onto a count, or onto a folder marked counting:** that showroom joins the count. If you ticked several free folders first, drag one of them and they all go in together (the folder shows +N).
    - **Counting folder onto another count:** the two counts **merge into one**. All ticks and motorbike counts are kept. Phones that were on the old count are moved to the merged one, and taps still waiting to send land there too.
    - **Free folder onto a free folder:** both get ticked, ready for one new count.
    - **Drop anywhere else:** the folder springs back.
