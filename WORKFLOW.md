@@ -1,5 +1,7 @@
 # KDC STK Count: workflow
 
+> **User guide (workflow and how to use):** [open online](https://kiml3ank.github.io/KDC-STK-Count/guide.html) · or download [KDC STK Count - Guide.html](KDC%20STK%20Count%20-%20Guide.html) and open it in any browser.
+
 ## The cycle
 
 ```mermaid

@@ -1,5 +1,7 @@
 # KDC STK Count
 
+> **User guide (workflow and how to use):** [open online](https://kiml3ank.github.io/KDC-STK-Count/guide.html) · or download [KDC STK Count - Guide.html](KDC%20STK%20Count%20-%20Guide.html) and open it in any browser.
+
 A stock-count app for a car yard. Type the **last 6 characters of a frame number** and the car is ticked off the ERP stock list. It's built for checkers walking a yard of hundreds of cars, often with weak signal.
 
 **Workflow:** [WORKFLOW.md](WORKFLOW.md), from the ERP file to the closed count.
