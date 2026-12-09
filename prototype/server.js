@@ -129,6 +129,9 @@ CREATE TABLE IF NOT EXISTS report_exports (
   file_name TEXT NOT NULL, file_url TEXT,
   created_by INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL);
 
+CREATE TABLE IF NOT EXISTS count_merges (
+  from_session_id INTEGER PRIMARY KEY, into_session_id INTEGER NOT NULL, merged_at TEXT NOT NULL);
+
 CREATE TABLE IF NOT EXISTS audit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id), action TEXT NOT NULL, entity_type TEXT NOT NULL, entity_id INTEGER,
@@ -448,6 +451,42 @@ function applyEvents(user, sid, events) {
   });
   return results;
 }
+// Two open counts become one: showrooms, cars, ticks, motorbike counts and history move to "into".
+// The old count id is remembered, so taps still queued on a phone for it land in the merged count.
+function resolveMerged(sid) {
+  for (let i = 0; i < 20; i++) { const m = one('SELECT into_session_id FROM count_merges WHERE from_session_id=?', sid); if (!m) break; sid = m.into_session_id; }
+  return sid;
+}
+function mergeSessions(user, into, from, ip) {
+  return tx(() => {
+    const a = sessionRow(into), b = sessionRow(from);
+    if (a.id === b.id) fail(400, 'Same count');
+    if (a.status !== 'open' || b.status !== 'open') fail(409, 'Only open counts can be merged');
+    const t = now(), before = liveTotals(into).total;
+    for (const r of b.showroom_ids) run('INSERT OR IGNORE INTO count_session_showrooms(session_id,showroom_id) VALUES(?,?)', into, r);
+    run('UPDATE count_items SET session_id=?, updated_at=? WHERE session_id=?', into, t, from);
+    run('UPDATE count_events SET session_id=? WHERE session_id=?', into, from);
+    for (const q of all('SELECT * FROM count_qty WHERE session_id=?', from)) {
+      const x = one('SELECT * FROM count_qty WHERE session_id=? AND model=?', into, q.model);
+      if (x) {
+        const late = [x, q].filter(z => z.counted_at).sort((m, n) => (m.counted_at > n.counted_at ? 1 : -1)).pop();
+        run('UPDATE count_qty SET expected=?, counted=?, counted_by=?, counted_at=?, updated_at=? WHERE session_id=? AND model=?',
+          x.expected + q.expected, x.counted + q.counted, late ? late.counted_by : null, late ? late.counted_at : null, t, into, q.model);
+      } else run('INSERT INTO count_qty(session_id,model,maker,expected,counted,counted_by,counted_at,updated_at) VALUES(?,?,?,?,?,?,?,?)',
+        into, q.model, q.maker, q.expected, q.counted, q.counted_by, q.counted_at, t);
+    }
+    run('DELETE FROM count_qty WHERE session_id=?', from);
+    run('UPDATE report_exports SET session_id=? WHERE session_id=?', into, from);
+    run('DELETE FROM count_session_showrooms WHERE session_id=?', from);
+    run('DELETE FROM count_sessions WHERE id=?', from);
+    run('INSERT OR REPLACE INTO count_merges(from_session_id,into_session_id,merged_at) VALUES(?,?,?)', from, into, t);
+    const codes = all('SELECT s.code FROM count_session_showrooms r JOIN showrooms s ON s.id=r.showroom_id WHERE r.session_id=?', into).map(r => r.code).sort();
+    const name = countName(codes);
+    run('UPDATE count_sessions SET name=? WHERE id=?', name, into);
+    audit(user, 'session.merge', 'count_session', into, { into: a.name, from: b.name }, { name }, ip);
+    return { id: into, name, added: liveTotals(into).total - before, from_name: b.name };
+  });
+}
 // Removes an open count started by mistake, with all its ticks. Closed counts are never deleted.
 function deleteSession(user, sid, ip) {
   return tx(() => {
@@ -588,7 +627,13 @@ async function api(req, res, url) {
 
   if (p[0] === 'sessions') {
     if (p.length === 1 && M === 'POST') { need(u, 'admin', 'checker'); return send(res, 200, createSession(u, body, ip)); }
-    const sid = Number(p[1]);
+    let sid = Number(p[1]);
+    const into = resolveMerged(sid);
+    if (into !== sid) {
+      if (p[2] === 'events' && M === 'POST') sid = into; // queued taps of a merged count go to the merged one
+      else { const e = new HttpError(404, 'This count was merged into another'); e.extra = { merged_into: into }; throw e; }
+    }
+    if (p[2] === 'merge' && M === 'POST') { need(u, 'admin', 'checker'); return send(res, 200, mergeSessions(u, sid, resolveMerged(Number(body.from_session_id)), ip)); }
     if (p.length === 2 && M === 'GET') {
       const s = sessionRow(sid);
       return send(res, 200, { session: s, items: all(ITEM_SQL + ' WHERE ci.session_id=?', sid), qty: all(QTY_SQL + ' WHERE q.session_id=? ORDER BY q.expected DESC', sid), server_time: now() });

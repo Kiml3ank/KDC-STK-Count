@@ -76,6 +76,29 @@ h2{font-size:22px;font-weight:800}
 .room .box{width:34px;height:34px;border:2.5px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff}
 .room .code{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .room:active .body{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+/* drag a showroom folder onto a count */
+.room{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.room.dragsrc{opacity:.28;transition:opacity .15s}
+.room.lifting .body{animation:lift .3s ease-out}
+@keyframes lift{from{transform:none}to{transform:translate(-2px,-3px)}}
+.dragghost{position:fixed;z-index:60;pointer-events:none;margin:0;padding:14px 4px 4px 0;transform-origin:50% 40%;will-change:transform,left,top;
+ filter:drop-shadow(8px 14px 0 rgba(0,0,0,.22));animation:pickup .18s ease-out forwards}
+@keyframes pickup{from{transform:rotate(0) scale(1)}to{transform:rotate(-4deg) scale(1.07)}}
+.dragghost .body{background:#fff!important}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.controw,.room{transition:transform .16s ease}
+.controw.droptarget{transform:scale(1.035)}
+.controw.droptarget .cont .a{background:var(--yel);transition:background .15s}
+.controw.droptarget::after,.room.droptarget::after{content:attr(data-drop);position:absolute;right:8px;top:-13px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;z-index:2}
+.controw{position:relative}
+.room.droptarget{transform:scale(1.05) rotate(1deg)}
+.room.droptarget .body{background:var(--yel)}
+.gulp{animation:gulp .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gulp{0%{transform:scale(1.035)}35%{transform:scale(.93)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+.merged .cont .a{animation:mergedFlash 1.4s ease-out}
+@keyframes mergedFlash{0%,25%{background:var(--grn)}100%{background:#fff}}
+.dragtip{display:flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:reduce){.dragghost,.gulp,.merged .cont .a,.room.lifting .body{animation:none}.controw,.room{transition:none}}
 .closed{min-height:64px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;width:100%;text-align:left}
 .closed b{font-size:16px;font-weight:800;display:block}
 .closed span{font-size:13px;font-weight:600;color:var(--mute)}
@@ -221,7 +244,7 @@ en:{langBtn:'ລາວ',loading:'Loading…',upload:'Upload ERP list',uploadHint
  setupTitle:'Create the admin account',setupHint:'First time on this server. This person can upload ERP lists, close counts and add users.',
  loginTitle:'Log in',username:'Username',password:'Password',displayName:'Name shown on checked cars',login:'Log in',create:'Create admin',
  hero:'Find every car.\nCheck every spot.',cont:'Continue {n}',progress:'{f} of {t} found, {w} wrong park',startedLine:'Started {t} by {by}',openUpd:'Move the open count to this file: {n}. Ticks are kept. New cars are added; cars gone from the ERP leave the count unless already ticked.',openDone:'{n} open count moved to this file: {a} cars added, {r} removed. Ticks kept.',openKeep:'Not moved: the open count still uses the old list. Close it and start a new count.',nextSample:'Load next sample ERP file',nextSampleHint:'Demo: a newer made-up file (some cars sold, some new, some moved) to test replacing the file.',busyRoom:'{n} is already being counted. Opening it.',
- delCount:'Delete this count',delShort:'Delete?',counting:'counting',srShort:'Showroom',addRoomT:'Add showroom',addRoomHint:'Pick showrooms to add to {n}. Their cars join this list; cars already ticked stay ticked.',addRoomGo:'Add, +{c} cars',addTo:'Add to {n}, +{c} cars',addedOk:'Added to {n}: {c} more cars. Ticks kept.',staleT:'Not connected to the server.',staleHint:'This is the list saved on this device at {t}. Changes and deletes will not work until the server PC runs start.bat.',retry:'Try again',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
+ delCount:'Delete this count',delShort:'Delete?',counting:'counting',dropAdd:'Drop to add',dropMerge:'Drop to merge counts',mergedOk:'Counts merged: {n}. All ticks kept.',mergedAway:'This count was merged into another. Opening it.',dropJoin:'Drop to join',dragHintOpen:'Tip: hold a showroom and drag it onto a count to add it. Drag a counting showroom onto another count to merge the two.',dragHint:'Tip: hold a showroom and drag it onto another to count them together.',srShort:'Showroom',addRoomT:'Add showroom',addRoomHint:'Pick showrooms to add to {n}. Their cars join this list; cars already ticked stay ticked.',addRoomGo:'Add, +{c} cars',addTo:'Add to {n}, +{c} cars',addedOk:'Added to {n}: {c} more cars. Ticks kept.',staleT:'Not connected to the server.',staleHint:'This is the list saved on this device at {t}. Changes and deletes will not work until the server PC runs start.bat.',retry:'Try again',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
  more:'Show all {n} showrooms',less:'Show fewer',cars:'{c} cars',start:'Start count, {c} cars',pickOne:'Pick at least one showroom',closedCounts:'Closed counts',
  closedLine:'{f} of {t} found, {m} missing',allFound:'{f} of {t} found',wrongN:'{n} wrong park',noneYet:'None yet.',erpLine:'ERP list {d}, {n} cars',
  updTitle:'Update ERP list',adminOnly:'Admin only',change:'Change',rowsRead:'{r} rows, {c} columns read',erpDate:'ERP report date',
@@ -253,7 +276,7 @@ lo:{langBtn:'EN',loading:'ກຳລັງໂຫຼດ…',upload:'ອັບໂ�
  setupTitle:'ສ້າງບັນຊີແອັດມິນ',setupHint:'ເປີດໃຊ້ຄັ້ງທຳອິດ. ຄົນນີ້ອັບໂຫຼດລາຍການ ERP, ປິດການນັບ ແລະ ເພີ່ມຜູ້ໃຊ້ໄດ້.',
  loginTitle:'ເຂົ້າສູ່ລະບົບ',username:'ຊື່ຜູ້ໃຊ້',password:'ລະຫັດຜ່ານ',displayName:'ຊື່ທີ່ສະແດງໃນລົດທີ່ກວດ',login:'ເຂົ້າສູ່ລະບົບ',create:'ສ້າງແອັດມິນ',
  hero:'ຊອກລົດທຸກຄັນ.\nກວດທຸກບ່ອນຈອດ.',cont:'ນັບ {n} ຕໍ່',progress:'ພົບ {f} ຈາກ {t}, ຈອດຜິດບ່ອນ {w}',startedLine:'ເລີ່ມ {t} ໂດຍ {by}',openUpd:'ຍ້າຍການນັບທີ່ເປີດຢູ່ໄປໃຊ້ໄຟລ໌ນີ້: {n}. ການໝາຍທີ່ກວດແລ້ວຍັງຢູ່. ລົດໃໝ່ຈະຖືກເພີ່ມ; ລົດທີ່ບໍ່ມີໃນ ERP ແລ້ວຈະອອກຈາກການນັບ ຖ້າຍັງບໍ່ໄດ້ໝາຍ.',openDone:'ຍ້າຍ {n} ການນັບໄປໃຊ້ໄຟລ໌ນີ້ແລ້ວ: ເພີ່ມ {a} ຄັນ, ອອກ {r} ຄັນ. ການໝາຍຍັງຢູ່.',openKeep:'ບໍ່ໄດ້ຍ້າຍ: ການນັບທີ່ເປີດຢູ່ຍັງໃຊ້ລາຍການເກົ່າ. ປິດອັນນັ້ນແລ້ວເລີ່ມນັບໃໝ່.',nextSample:'ໂຫຼດໄຟລ໌ ERP ຕົວຢ່າງໃໝ່',nextSampleHint:'ເດໂມ: ໄຟລ໌ສົມມຸດທີ່ໃໝ່ກວ່າ (ບາງຄັນຂາຍແລ້ວ, ບາງຄັນໃໝ່, ບາງຄັນຍ້າຍ) ເພື່ອທົດລອງປ່ຽນໄຟລ໌.',busyRoom:'{n} ກຳລັງນັບຢູ່ແລ້ວ. ເປີດອັນນັ້ນ.',
- delCount:'ລຶບການນັບນີ້',delShort:'ລຶບ?',counting:'ກຳລັງນັບ',srShort:'ໂຊຣູມ',addRoomT:'ເພີ່ມໂຊຣູມ',addRoomHint:'ເລືອກໂຊຣູມເພື່ອເພີ່ມໃສ່ {n}. ລົດຂອງໂຊຣູມນັ້ນຈະເຂົ້າລາຍການນີ້; ລົດທີ່ໝາຍແລ້ວຍັງຢູ່.',addRoomGo:'ເພີ່ມ, +{c} ຄັນ',addTo:'ເພີ່ມໃສ່ {n}, +{c} ຄັນ',addedOk:'ເພີ່ມໃສ່ {n} ແລ້ວ: ອີກ {c} ຄັນ. ການໝາຍຍັງຢູ່.',staleT:'ບໍ່ໄດ້ເຊື່ອມຕໍ່ເຊີບເວີ.',staleHint:'ນີ້ແມ່ນລາຍການທີ່ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ເມື່ອ {t}. ການປ່ຽນແປງ ແລະ ການລຶບຈະໃຊ້ບໍ່ໄດ້ ຈົນກວ່າຄອມເຊີບເວີເປີດ start.bat.',retry:'ລອງໃໝ່',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
+ delCount:'ລຶບການນັບນີ້',delShort:'ລຶບ?',counting:'ກຳລັງນັບ',dropAdd:'ປ່ອຍເພື່ອເພີ່ມ',dropMerge:'ປ່ອຍເພື່ອລວມການນັບ',mergedOk:'ລວມການນັບແລ້ວ: {n}. ການໝາຍທັງໝົດຍັງຢູ່.',mergedAway:'ການນັບນີ້ຖືກລວມເຂົ້າກັບອັນອື່ນແລ້ວ. ກຳລັງເປີດ.',dropJoin:'ປ່ອຍເພື່ອລວມ',dragHintOpen:'ເຄັດລັບ: ກົດຄ້າງໂຊຣູມ ແລ້ວລາກໄປໃສ່ການນັບ ເພື່ອເພີ່ມ. ລາກໂຊຣູມທີ່ກຳລັງນັບໄປໃສ່ການນັບອື່ນ ເພື່ອລວມກັນ.',dragHint:'ເຄັດລັບ: ກົດຄ້າງໂຊຣູມ ແລ້ວລາກໄປໃສ່ອີກອັນ ເພື່ອນັບລວມກັນ.',srShort:'ໂຊຣູມ',addRoomT:'ເພີ່ມໂຊຣູມ',addRoomHint:'ເລືອກໂຊຣູມເພື່ອເພີ່ມໃສ່ {n}. ລົດຂອງໂຊຣູມນັ້ນຈະເຂົ້າລາຍການນີ້; ລົດທີ່ໝາຍແລ້ວຍັງຢູ່.',addRoomGo:'ເພີ່ມ, +{c} ຄັນ',addTo:'ເພີ່ມໃສ່ {n}, +{c} ຄັນ',addedOk:'ເພີ່ມໃສ່ {n} ແລ້ວ: ອີກ {c} ຄັນ. ການໝາຍຍັງຢູ່.',staleT:'ບໍ່ໄດ້ເຊື່ອມຕໍ່ເຊີບເວີ.',staleHint:'ນີ້ແມ່ນລາຍການທີ່ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ເມື່ອ {t}. ການປ່ຽນແປງ ແລະ ການລຶບຈະໃຊ້ບໍ່ໄດ້ ຈົນກວ່າຄອມເຊີບເວີເປີດ start.bat.',retry:'ລອງໃໝ່',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
  more:'ສະແດງທັງໝົດ {n} ໂຊຣູມ',less:'ສະແດງໜ້ອຍລົງ',cars:'{c} ຄັນ',start:'ເລີ່ມນັບ, {c} ຄັນ',pickOne:'ເລືອກຢ່າງໜ້ອຍ 1 ໂຊຣູມ',closedCounts:'ການນັບທີ່ປິດແລ້ວ',
  closedLine:'ພົບ {f} ຈາກ {t}, ຍັງບໍ່ພົບ {m}',allFound:'ພົບ {f} ຈາກ {t}',wrongN:'ຈອດຜິດບ່ອນ {n}',noneYet:'ຍັງບໍ່ມີ.',erpLine:'ລາຍການ ERP {d}, {n} ຄັນ',
  updTitle:'ອັບເດດລາຍການ ERP',adminOnly:'ສະເພາະແອັດມິນ',change:'ປ່ຽນ',rowsRead:'ອ່ານ {r} ແຖວ, {c} ຖັນ',erpDate:'ວັນທີລາຍງານ ERP',
@@ -377,10 +400,11 @@ function vHome(){
    <button type="button" class="nb ib" data-act="account" aria-label="${t('account')}">${I.user}</button></div></div>
   ${S.homeStale?`<div class="info red" role="alert">${I.info}<span><b>${esc(t('staleT'))}</b> ${esc(t('staleHint',{t:String(S.home.savedAt||'').slice(0,16)}))}</span></div><button type="button" class="nb btn" data-act="home">${t('retry')}</button>`:''}
   <h1 class="hero">${esc(t('hero'))}</h1>
-  ${open.map(s=>`<div class="controw"><button type="button" class="cont" data-act="openS" data-id="${s.id}"><span class="nb a"><b>${esc(t('cont',{n:s.name}))}</b><span>${esc(t('progress',{f:s.found_count,t:s.total_cars,w:s.wrong_park_count}))}</span><span>${esc(t('startedLine',{t:String(s.started_at||'').slice(5,16).replace(/^(\d\d)-(\d\d)/,'$2/$1'),by:s.started_by_name||''}))}</span></span><span class="nb p">${I.play}</span></button>${can('admin')?(S.delCard&&S.delCard.id===s.id&&S.delCard.until>Date.now()?`<button type="button" class="nb del arm" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delConfirm'))}">${t('delShort')}</button>`:`<button type="button" class="nb del" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delCount')+': '+s.name)}" title="${esc(t('delCount'))}">${I.trash}</button>`):''}</div>`).join('')}
+  ${open.map(s=>`<div class="controw" data-sid="${s.id}" data-drop="${esc(t('dropAdd'))}"><button type="button" class="cont" data-act="openS" data-id="${s.id}"><span class="nb a"><b>${esc(t('cont',{n:s.name}))}</b><span>${esc(t('progress',{f:s.found_count,t:s.total_cars,w:s.wrong_park_count}))}</span><span>${esc(t('startedLine',{t:String(s.started_at||'').slice(5,16).replace(/^(\d\d)-(\d\d)/,'$2/$1'),by:s.started_by_name||''}))}</span></span><span class="nb p">${I.play}</span></button>${can('admin')?(S.delCard&&S.delCard.id===s.id&&S.delCard.until>Date.now()?`<button type="button" class="nb del arm" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delConfirm'))}">${t('delShort')}</button>`:`<button type="button" class="nb del" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delCount')+': '+s.name)}" title="${esc(t('delCount'))}">${I.trash}</button>`):''}</div>`).join('')}
   ${can('admin','checker')?`<section class="stack">
    <div class="row between" style="align-items:baseline"><h2>${t('newCount')}</h2><span class="small mute" style="font-weight:600">${esc(t('roomsSum',{n:sel.length,c:cars}))}</span></div>
    <p class="small mute">${esc(t('erpLine',{d:h.import.erp_date,n:h.import.row_count}))}</p>
+   ${rooms.length>1?`<p class="small mute dragtip">${I.info}<span>${esc(t(open.length?'dragHintOpen':'dragHint'))}</span></p>`:''}
    <div class="rooms">${list.map((r,i)=>{const on=sel.includes(r.id),tab=TABS[rooms.indexOf(r)%TABS.length];return`<button type="button" class="room" data-act="room" data-id="${r.id}" aria-pressed="${on}">
     <span class="tab" style="background:${tab}"></span><span class="nb body"><span class="row"><span class="box" style="${on?'background:'+tab:''}">${on?I.check:''}</span><span class="small mute" style="font-weight:600">${esc(t('cars',{c:r.cars}))}${open.some(o=>(o.showroom_ids||[]).includes(r.id))?' · '+esc(t('counting')):''}</span></span>
     <span class="code">${esc(r.code)}</span></span></button>`}).join('')}</div>
@@ -517,7 +541,7 @@ function mergeItems(items,qty){
 function cacheSess(){const s=S.sess;if(s)LS.set('sess:'+s.session.id,{session:s.session,items:[...s.items.values()],qty:[...s.qty.values()],since:s.since})}
 async function loadSess(id,quiet){
   let d;
-  try{d=await call('GET','sessions/'+id)}catch(e){d=LS.get('sess:'+id);if(!d){toast(e.message);return false}d.server_time=d.since}
+  try{d=await call('GET','sessions/'+id)}catch(e){if(e.merged_into)return loadSess(e.merged_into,quiet);d=LS.get('sess:'+id);if(!d){toast(e.message);return false}d.server_time=d.since}
   const sh=S.showrooms||LS.get('showrooms')||[];
   S.sess={session:d.session,items:new Map(d.items.map(i=>[i.id,i])),qty:new Map(d.qty.map(q=>[q.model,q])),since:d.server_time,showrooms:new Map(sh.map(r=>[r.id,r]))};
   mergeItems([]);
@@ -529,7 +553,7 @@ async function poll(){
   if(S.view==='count'||S.view==='report'){
     const s=S.sess;
     if(s&&!document.hidden){try{const d=await call('GET',`sessions/${s.session.id}/changes?since=${encodeURIComponent(s.since)}`);s.since=d.server_time;const was=s.session.status;if(d.session.erp_import_id!==s.session.erp_import_id){await loadSess(s.session.id,true);if(S.view==='count'){renderHead();renderList()}else render();pollT=setTimeout(poll,3000);return}s.session=d.session;mergeItems(d.items,d.qty);
-      if(d.items.length||d.qty.length||was!==d.session.status){if(S.view==='count'){renderHead();renderList();if(S.open&&!(document.activeElement&&document.activeElement.id==='note'))renderSheet()}else render()}}catch(e){if(S.view==='count')renderHead()}}
+      if(d.items.length||d.qty.length||was!==d.session.status){if(S.view==='count'){renderHead();renderList();if(S.open&&!(document.activeElement&&document.activeElement.id==='note'))renderSheet()}else render()}}catch(e){if(e.merged_into){toast(t('mergedAway'));await loadSess(e.merged_into,true);render()}else if(S.view==='count')renderHead()}}
   }
   pollT=setTimeout(poll,document.hidden?15000:3000);
 }
@@ -795,6 +819,87 @@ async function setLang(l){lang=l;LS.set('lang',l);if(S.me){S.me.language=l;call(
 async function afterLogin(r){LS.set('token',r.token);S.me=r.me;lang=r.me.language||lang;LS.set('lang',lang);S.err='';S.busy=false;await goHome()}
 
 /* ================= events ================= */
+/* ================= drag a showroom folder onto a count ================= */
+// Hold a folder (touch: 300 ms; mouse: just drag), it lifts and follows the finger.
+// Drop on an open count (or a folder being counted) = add that showroom to the count.
+// Drop on a free folder = tick both. Drop anywhere else = it springs back.
+let drag=null,noClickUntil=0;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sessOfRoom=rid=>((S.home&&S.home.sessions)||[]).find(o=>o.status==='open'&&(o.showroom_ids||[]).includes(rid));
+function dragTargets(rid){
+  const out=[],mine=sessOfRoom(rid); // mine: the count this folder is already in (if any)
+  document.querySelectorAll('.controw[data-sid]').forEach(el=>{const sid=Number(el.dataset.sid);if(mine&&mine.id===sid)return;
+    out.push(mine?{el,kind:'merge',sid,from:mine.id,label:t('dropMerge')}:{el,kind:'count',sid,label:t('dropAdd')})});
+  document.querySelectorAll('.room[data-id]').forEach(el=>{const id=Number(el.dataset.id);if(id===rid)return;const o=sessOfRoom(id);
+    if(mine&&o&&o.id===mine.id)return;
+    if(o)out.push(mine?{el,kind:'merge',sid:o.id,from:mine.id,label:t('dropMerge')}:{el,kind:'count',sid:o.id,label:t('dropAdd')});
+    else out.push(mine?{el,kind:'pull',sid:mine.id,rid:id,label:t('dropAdd')}:{el,kind:'room',rid:id,label:t('dropJoin')})});
+  return out;
+}
+function startDrag(){
+  const d=drag,r=d.card.getBoundingClientRect();
+  d.on=true;d.rect=r;d.ox=d.x-r.left;d.oy=d.y-r.top;d.targets=dragTargets(d.rid);
+  d.targets.forEach(x=>{if(x.label)x.el.dataset.drop=x.label});
+  const g=d.card.cloneNode(true);g.classList.add('dragghost');g.removeAttribute('data-act');g.setAttribute('aria-hidden','true');
+  Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  document.body.appendChild(g);d.ghost=g;d.card.classList.add('dragsrc');document.body.classList.add('dragging');
+  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+}
+function moveDrag(x,y){
+  const d=drag;d.ghost.style.left=(x-d.ox)+'px';d.ghost.style.top=(y-d.oy)+'px';
+  const hit=d.targets.find(tg=>{const b=tg.el.getBoundingClientRect();return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom});
+  if(hit!==d.hit){if(d.hit)d.hit.el.classList.remove('droptarget');if(hit){hit.el.classList.add('droptarget');if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}d.hit=hit}
+  // scroll the page when dragging near the top or bottom edge
+  const edge=70;d.scroll=y<edge?-12:y>innerHeight-edge?12:0;
+  if(d.scroll&&!d.scrollT){const step=()=>{if(!drag||!drag.on||!drag.scroll){if(drag)drag.scrollT=0;return}scrollBy(0,drag.scroll);drag.scrollT=requestAnimationFrame(step)};d.scrollT=requestAnimationFrame(step)}
+}
+function cleanDrag(){document.body.classList.remove('dragging');document.querySelectorAll('.droptarget').forEach(e=>e.classList.remove('droptarget'));if(drag&&drag.card)drag.card.classList.remove('dragsrc');drag=null}
+function flyGhost(to,cb){
+  const g=drag.ghost,ms=calm()?0:340;
+  if(to){const b=to.getBoundingClientRect(),gr=g.getBoundingClientRect();
+    g.animate([{transform:'rotate(-4deg) scale(1.07)',opacity:1},{transform:`translate(${b.left+b.width/2-(gr.left+gr.width/2)}px,${b.top+b.height/2-(gr.top+gr.height/2)}px) rotate(8deg) scale(.15)`,opacity:0}],{duration:ms,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});}
+  else{const r=drag.rect,gr=g.getBoundingClientRect();
+    g.animate([{transform:'rotate(-4deg) scale(1.07)'},{transform:`translate(${r.left-gr.left}px,${r.top-gr.top}px) rotate(0) scale(1)`}],{duration:calm()?0:280,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'});}
+  setTimeout(()=>{g.remove();cb&&cb()},to?ms:calm()?0:280);
+}
+async function endDrag(){
+  const d=drag,hit=d.hit;noClickUntil=Date.now()+400;
+  if(!hit){flyGhost(null,cleanDrag);return}
+  hit.el.classList.remove('droptarget');
+  flyGhost(hit.el,()=>{hit.el.classList.remove('gulp');void hit.el.offsetWidth;hit.el.classList.add('gulp');if(navigator.vibrate)try{navigator.vibrate([20,40,30])}catch(e){}});
+  const rid=d.rid;setTimeout(async()=>{
+    cleanDrag();
+    if(hit.kind==='room'){S.sel.add(rid);S.sel.add(hit.rid);LS.set('sel',[...S.sel]);render();return}
+    try{const r=hit.kind==='merge'?await call('POST',`sessions/${hit.sid}/merge`,{from_session_id:hit.from})
+        :await call('POST',`sessions/${hit.sid}/showrooms`,{showroom_ids:[hit.kind==='pull'?hit.rid:rid]});
+      S.sel.delete(rid);if(hit.rid)S.sel.delete(hit.rid);LS.set('sel',[...S.sel]);
+      await goHome();const row=document.querySelector(`.controw[data-sid="${hit.sid}"]`);if(row){row.classList.add('merged','gulp');row.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+      toast(hit.kind==='merge'?t('mergedOk',{n:r.name}):t('addedOk',{n:r.name,c:r.added}))}
+    catch(err){if(err.session_id)toast(t('busyRoom',{n:err.session_name}));else toast(err.message);render()}
+  },calm()?0:360);
+}
+document.addEventListener('pointerdown',e=>{
+  const card=e.target.closest&&e.target.closest('.room[data-id]');
+  if(!card||S.view!=='home'||!can('admin','checker')||e.button>0||drag)return;
+  const rid=Number(card.dataset.id);
+  drag={card,rid,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,touch:e.pointerType!=='mouse'};
+  if(drag.touch)drag.timer=setTimeout(()=>{if(drag&&!drag.on){card.classList.add('lifting');startDrag();moveDrag(drag.x,drag.y)}},300);
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+    if(drag.touch){clearTimeout(drag.timer);drag=null;return} // finger moved before the hold: it's a scroll
+    startDrag();
+  }
+  drag.x=e.clientX;drag.y=e.clientY;moveDrag(e.clientX,e.clientY);
+});
+document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(drag.timer);drag.card.classList.remove('lifting');if(drag.on)endDrag();else drag=null});
+document.addEventListener('pointercancel',()=>{if(!drag)return;clearTimeout(drag.timer);drag.card.classList.remove('lifting');if(drag.on){noClickUntil=Date.now()+400;flyGhost(null,cleanDrag)}else drag=null});
+document.addEventListener('contextmenu',e=>{if(drag)e.preventDefault()});
+document.addEventListener('click',e=>{if(Date.now()<noClickUntil){e.stopPropagation();e.preventDefault()}},true);
+
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,v=b.dataset.v,id=Number(b.dataset.id);

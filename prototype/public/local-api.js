@@ -15,7 +15,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 /* ---------- storage: one record in IndexedDB, saved after every change ---------- */
 const NAME = 'kdc-yard-local', STORE = 'kv';
 let db = null, idb = null;
-const fresh = () => ({ v: 1, seq: {}, me: null, showrooms: [], imports: [], vehicles: [], sessions: [], items: [], ops: {}, qty: [], corrections: [], exports: [] });
+const fresh = () => ({ v: 1, merges: {}, seq: {}, me: null, showrooms: [], imports: [], vehicles: [], sessions: [], items: [], ops: {}, qty: [], corrections: [], exports: [] });
 const nid = k => (db.seq[k] = (db.seq[k] || 0) + 1);
 function openIdb() {
   return new Promise((ok, bad) => {
@@ -274,6 +274,29 @@ function applyEvents(sid, events) {
   }
   return changed;
 }
+function resolveMerged(sid) { for (let i = 0; i < 20 && db.merges && db.merges[sid]; i++) sid = db.merges[sid]; return sid; }
+function mergeSessions(into, from) {
+  const a = sessionOf(into), b = sessionOf(from);
+  if (a.id === b.id) fail(400, 'Same count');
+  if (a.status !== 'open' || b.status !== 'open') fail(409, 'Only open counts can be merged');
+  const t = now(), before = liveTotals(into).total;
+  a.showroom_ids = [...new Set([...a.showroom_ids, ...b.showroom_ids])];
+  for (const it of db.items) if (it.session_id === from) { it.session_id = into; it.updated_at = t; }
+  for (const k of Object.keys(db.ops)) if (db.ops[k] === from) db.ops[k] = into;
+  for (const q of db.qty.filter(q => q.session_id === from)) {
+    const x = db.qty.find(z => z.session_id === into && z.model === q.model);
+    if (x) { const late = [x, q].filter(z => z.counted_at).sort((m, n) => (m.counted_at > n.counted_at ? 1 : -1)).pop();
+      Object.assign(x, { expected: x.expected + q.expected, counted: x.counted + q.counted, counted_by_name: late ? late.counted_by_name : null, counted_at: late ? late.counted_at : null, updated_at: t }); }
+    else db.qty.push({ ...q, session_id: into, updated_at: t });
+  }
+  db.qty = db.qty.filter(q => q.session_id !== from);
+  for (const x of db.exports) if (x.session_id === from) x.session_id = into;
+  db.sessions = db.sessions.filter(x => x.id !== from);
+  (db.merges = db.merges || {})[from] = into;
+  const R = roomById(), codes = a.showroom_ids.map(i => R.get(i).code).sort();
+  a.name = codes.length > 3 ? codes.slice(0, 3).join(', ') + ` +${codes.length - 3}` : codes.join(', ');
+  return { id: into, name: a.name, added: liveTotals(into).total - before, from_name: b.name };
+}
 function deleteSession(sid) {
   const s = sessionOf(sid);
   if (s.status !== 'open') fail(409, 'Only an open count can be deleted');
@@ -353,7 +376,13 @@ async function call(method, url, body) {
 
   if (p[0] === 'sessions') {
     if (p.length === 1 && M === 'POST') { const r = createSession(body); await save(); return r; }
-    const sid = Number(p[1]);
+    let sid = Number(p[1]);
+    const into = resolveMerged(sid);
+    if (into !== sid) {
+      if (p[2] === 'events' && M === 'POST') sid = into;
+      else throw { status: 404, message: 'This count was merged into another', merged_into: into };
+    }
+    if (p[2] === 'merge' && M === 'POST') { const r = mergeSessions(sid, resolveMerged(Number(body.from_session_id))); await save(); return r; }
     if (p.length === 2 && M === 'GET') {
       const s = sessionOf(sid), V = vehById();
       return clone({ session: sessionOut(s), items: db.items.filter(i => i.session_id === sid).map(i => itemOut(i, V)),
