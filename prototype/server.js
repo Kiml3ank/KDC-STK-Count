@@ -280,12 +280,50 @@ function doImport(user, body, ip) {
     // Corrections waiting for the ERP: done once the ERP shows the new showroom.
     const applied = run(`UPDATE showroom_corrections SET status='applied', resolved_import_id=?, resolved_at=?
       WHERE status='pending_erp' AND to_showroom_id = (SELECT showroom_id FROM vehicles WHERE vehicles.id = showroom_corrections.vehicle_id)`, imp, t).changes;
+    const sync = body.update_open === false ? { sessions: 0, added: 0, removed: 0 } : syncOpenSessions(imp, erpDate, t);
     audit(user, 'erp.import', 'erp_import', imp, null, { file: body.file_name, erp_date: erpDate, rows: rows.length, new: d.added.length, removed: d.removed.length, corrections_applied: applied }, ip);
-    return { id: imp, rows: rows.length, corrections_applied: Number(applied) };
+    return { id: imp, rows: rows.length, corrections_applied: Number(applied), open_updated: sync };
   });
 }
 
 /* ---------- counts ---------- */
+// After an import, open counts move to the new list and keep their ticks:
+// new cars in their showrooms are added, cars gone or moved away are removed unless already ticked,
+// and the ERP showroom/status of the rest is refreshed. Motorbike totals per model are recomputed.
+function syncOpenSessions(imp, erpDate, t) {
+  const res = { sessions: 0, added: 0, removed: 0 };
+  for (const s of all("SELECT id FROM count_sessions WHERE status='open'")) {
+    const rooms = all('SELECT showroom_id FROM count_session_showrooms WHERE session_id=?', s.id).map(r => r.showroom_id);
+    if (!rooms.length) continue;
+    const want = all(`SELECT * FROM vehicles WHERE in_erp=1 AND showroom_id IN (${rooms.map(() => '?').join(',')})`, ...rooms);
+    const cars = new Map(want.filter(v => !isBike(v.car_type)).map(v => [v.id, v]));
+    const items = all('SELECT id, vehicle_id, found FROM count_items WHERE session_id=?', s.id);
+    const have = new Set(items.map(i => i.vehicle_id));
+    for (const it of items) {
+      const v = cars.get(it.vehicle_id);
+      if (v) run('UPDATE count_items SET expected_showroom_id=?, expected_erp_status=?, updated_at=? WHERE id=? AND (expected_showroom_id IS NOT ? OR expected_erp_status IS NOT ?)', v.showroom_id, v.erp_status, t, it.id, v.showroom_id, v.erp_status);
+      else if (!it.found) { run('DELETE FROM count_items WHERE id=?', it.id); res.removed++; }
+    }
+    for (const v of cars.values()) if (!have.has(v.id)) {
+      run('INSERT INTO count_items(session_id,vehicle_id,expected_showroom_id,expected_erp_status,updated_at) VALUES(?,?,?,?,?)', s.id, v.id, v.showroom_id, v.erp_status, t);
+      res.added++;
+    }
+    const bikes = new Map();
+    for (const v of want) if (isBike(v.car_type)) { const k = v.model || '(no model)'; const b = bikes.get(k) || { maker: v.maker, n: 0 }; b.n++; bikes.set(k, b); }
+    for (const q of all('SELECT model, counted FROM count_qty WHERE session_id=?', s.id)) {
+      if (bikes.has(q.model)) continue;
+      if (q.counted) run('UPDATE count_qty SET expected=0, updated_at=? WHERE session_id=? AND model=?', t, s.id, q.model);
+      else run('DELETE FROM count_qty WHERE session_id=? AND model=?', s.id, q.model);
+    }
+    for (const [m, b] of bikes) {
+      if (one('SELECT 1 AS x FROM count_qty WHERE session_id=? AND model=?', s.id, m)) run('UPDATE count_qty SET expected=?, updated_at=? WHERE session_id=? AND model=? AND expected<>?', b.n, t, s.id, m, b.n);
+      else run('INSERT INTO count_qty(session_id,model,maker,expected,updated_at) VALUES(?,?,?,?,?)', s.id, m, b.maker, b.n, t);
+    }
+    run('UPDATE count_sessions SET erp_import_id=?, erp_date=? WHERE id=?', imp, erpDate, s.id);
+    res.sessions++;
+  }
+  return res;
+}
 function liveTotals(sid) {
   const a = one('SELECT COUNT(*) AS total, COALESCE(SUM(found),0) AS found, COALESCE(SUM(is_wrong_park),0) AS wrong FROM count_items WHERE session_id=?', sid);
   const q = one('SELECT COALESCE(SUM(expected),0) AS e, COALESCE(SUM(MIN(counted,expected)),0) AS c FROM count_qty WHERE session_id=?', sid);
