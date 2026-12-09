@@ -65,6 +65,9 @@ h2{font-size:22px;font-weight:800}
 .cont .a b{font-size:16px;font-weight:800}
 .cont .a span{font-size:13px;font-weight:600;color:var(--mute)}
 .cont .p{width:64px;flex:none;background:var(--yel);display:flex;align-items:center;justify-content:center}
+.controw{display:flex;gap:12px;align-items:stretch}.controw .cont{flex:1;min-width:0}
+.controw .del{width:64px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:0}
+.controw .del.arm{width:auto;padding:0 14px;background:var(--red)}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .room{position:relative;display:block;width:100%;border:0;background:transparent;padding:14px 4px 4px 0;text-align:left}
 .room .tab{position:absolute;top:0;left:10px;width:52%;height:20px;border:2.5px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
@@ -216,7 +219,7 @@ en:{langBtn:'ລາວ',loading:'Loading…',upload:'Upload ERP list',uploadHint
  setupTitle:'Create the admin account',setupHint:'First time on this server. This person can upload ERP lists, close counts and add users.',
  loginTitle:'Log in',username:'Username',password:'Password',displayName:'Name shown on checked cars',login:'Log in',create:'Create admin',
  hero:'Find every car.\nCheck every spot.',cont:'Continue {n}',progress:'{f} of {t} found, {w} wrong park',startedLine:'Started {t} by {by}',openUpd:'Move the open count to this file: {n}. Ticks are kept. New cars are added; cars gone from the ERP leave the count unless already ticked.',openDone:'{n} open count moved to this file: {a} cars added, {r} removed. Ticks kept.',openKeep:'Not moved: the open count still uses the old list. Close it and start a new count.',nextSample:'Load next sample ERP file',nextSampleHint:'Demo: a newer made-up file (some cars sold, some new, some moved) to test replacing the file.',busyRoom:'{n} is already being counted. Opening it.',
- delCount:'Delete this count',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
+ delCount:'Delete this count',delShort:'Delete?',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
  more:'Show all {n} showrooms',less:'Show fewer',cars:'{c} cars',start:'Start count, {c} cars',pickOne:'Pick at least one showroom',closedCounts:'Closed counts',
  closedLine:'{f} of {t} found, {m} missing',allFound:'{f} of {t} found',wrongN:'{n} wrong park',noneYet:'None yet.',erpLine:'ERP list {d}, {n} cars',
  updTitle:'Update ERP list',adminOnly:'Admin only',change:'Change',rowsRead:'{r} rows, {c} columns read',erpDate:'ERP report date',
@@ -248,7 +251,7 @@ lo:{langBtn:'EN',loading:'ກຳລັງໂຫຼດ…',upload:'ອັບໂ�
  setupTitle:'ສ້າງບັນຊີແອັດມິນ',setupHint:'ເປີດໃຊ້ຄັ້ງທຳອິດ. ຄົນນີ້ອັບໂຫຼດລາຍການ ERP, ປິດການນັບ ແລະ ເພີ່ມຜູ້ໃຊ້ໄດ້.',
  loginTitle:'ເຂົ້າສູ່ລະບົບ',username:'ຊື່ຜູ້ໃຊ້',password:'ລະຫັດຜ່ານ',displayName:'ຊື່ທີ່ສະແດງໃນລົດທີ່ກວດ',login:'ເຂົ້າສູ່ລະບົບ',create:'ສ້າງແອັດມິນ',
  hero:'ຊອກລົດທຸກຄັນ.\nກວດທຸກບ່ອນຈອດ.',cont:'ນັບ {n} ຕໍ່',progress:'ພົບ {f} ຈາກ {t}, ຈອດຜິດບ່ອນ {w}',startedLine:'ເລີ່ມ {t} ໂດຍ {by}',openUpd:'ຍ້າຍການນັບທີ່ເປີດຢູ່ໄປໃຊ້ໄຟລ໌ນີ້: {n}. ການໝາຍທີ່ກວດແລ້ວຍັງຢູ່. ລົດໃໝ່ຈະຖືກເພີ່ມ; ລົດທີ່ບໍ່ມີໃນ ERP ແລ້ວຈະອອກຈາກການນັບ ຖ້າຍັງບໍ່ໄດ້ໝາຍ.',openDone:'ຍ້າຍ {n} ການນັບໄປໃຊ້ໄຟລ໌ນີ້ແລ້ວ: ເພີ່ມ {a} ຄັນ, ອອກ {r} ຄັນ. ການໝາຍຍັງຢູ່.',openKeep:'ບໍ່ໄດ້ຍ້າຍ: ການນັບທີ່ເປີດຢູ່ຍັງໃຊ້ລາຍການເກົ່າ. ປິດອັນນັ້ນແລ້ວເລີ່ມນັບໃໝ່.',nextSample:'ໂຫຼດໄຟລ໌ ERP ຕົວຢ່າງໃໝ່',nextSampleHint:'ເດໂມ: ໄຟລ໌ສົມມຸດທີ່ໃໝ່ກວ່າ (ບາງຄັນຂາຍແລ້ວ, ບາງຄັນໃໝ່, ບາງຄັນຍ້າຍ) ເພື່ອທົດລອງປ່ຽນໄຟລ໌.',busyRoom:'{n} ກຳລັງນັບຢູ່ແລ້ວ. ເປີດອັນນັ້ນ.',
- delCount:'ລຶບການນັບນີ້',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
+ delCount:'ລຶບການນັບນີ້',delShort:'ລຶບ?',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
  more:'ສະແດງທັງໝົດ {n} ໂຊຣູມ',less:'ສະແດງໜ້ອຍລົງ',cars:'{c} ຄັນ',start:'ເລີ່ມນັບ, {c} ຄັນ',pickOne:'ເລືອກຢ່າງໜ້ອຍ 1 ໂຊຣູມ',closedCounts:'ການນັບທີ່ປິດແລ້ວ',
  closedLine:'ພົບ {f} ຈາກ {t}, ຍັງບໍ່ພົບ {m}',allFound:'ພົບ {f} ຈາກ {t}',wrongN:'ຈອດຜິດບ່ອນ {n}',noneYet:'ຍັງບໍ່ມີ.',erpLine:'ລາຍການ ERP {d}, {n} ຄັນ',
  updTitle:'ອັບເດດລາຍການ ERP',adminOnly:'ສະເພາະແອັດມິນ',change:'ປ່ຽນ',rowsRead:'ອ່ານ {r} ແຖວ, {c} ຖັນ',erpDate:'ວັນທີລາຍງານ ERP',
@@ -294,6 +297,7 @@ const I={
  play:'<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
  check:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
  search:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
+ trash:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
  x:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  flag:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" style="flex:none"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
  file:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>',
@@ -370,7 +374,7 @@ function vHome(){
    <div class="row">${langBtn()}${can('admin')?`<label class="nb ib" aria-label="${t('upload')}" title="${t('upload')}">${I.up}${fileInput}</label>`:''}
    <button type="button" class="nb ib" data-act="account" aria-label="${t('account')}">${I.user}</button></div></div>
   <h1 class="hero">${esc(t('hero'))}</h1>
-  ${open.map(s=>`<button type="button" class="cont" data-act="openS" data-id="${s.id}"><span class="nb a"><b>${esc(t('cont',{n:s.name}))}</b><span>${esc(t('progress',{f:s.found_count,t:s.total_cars,w:s.wrong_park_count}))}</span><span>${esc(t('startedLine',{t:String(s.started_at||'').slice(5,16).replace(/^(\d\d)-(\d\d)/,'$2/$1'),by:s.started_by_name||''}))}</span></span><span class="nb p">${I.play}</span></button>`).join('')}
+  ${open.map(s=>`<div class="controw"><button type="button" class="cont" data-act="openS" data-id="${s.id}"><span class="nb a"><b>${esc(t('cont',{n:s.name}))}</b><span>${esc(t('progress',{f:s.found_count,t:s.total_cars,w:s.wrong_park_count}))}</span><span>${esc(t('startedLine',{t:String(s.started_at||'').slice(5,16).replace(/^(\d\d)-(\d\d)/,'$2/$1'),by:s.started_by_name||''}))}</span></span><span class="nb p">${I.play}</span></button>${can('admin')?(S.delCard&&S.delCard.id===s.id&&S.delCard.until>Date.now()?`<button type="button" class="nb del arm" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delConfirm'))}">${t('delShort')}</button>`:`<button type="button" class="nb del" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delCount')+': '+s.name)}" title="${esc(t('delCount'))}">${I.trash}</button>`):''}</div>`).join('')}
   ${can('admin','checker')?`<section class="stack">
    <div class="row between" style="align-items:baseline"><h2>${t('newCount')}</h2><span class="small mute" style="font-weight:600">${esc(t('roomsSum',{n:sel.length,c:cars}))}</span></div>
    <p class="small mute">${esc(t('erpLine',{d:h.import.erp_date,n:h.import.row_count}))}</p>
@@ -798,6 +802,10 @@ document.addEventListener('click',async e=>{
     case'toCount':S.view='count';render();focusQ();break;
     case'closeS':closeS();break;
     case'delS':delS();break;
+    case'delCard':{
+      if(!S.delCard||S.delCard.id!==id||S.delCard.until<Date.now()){S.delCard={id,until:Date.now()+4000};toast(t('delConfirm'));render();setTimeout(()=>{if(S.view==='home')render()},4100);break}
+      S.delCard=null;try{await call('POST',`sessions/${id}/delete`);queue=queue.filter(e=>e.session_id!==id);LS.set('queue',queue);LS.del('sess:'+id);if(S.sess&&S.sess.session.id===id)S.sess=null;toast(t('deletedOk'))}catch(err){toast(err.message)}
+      await goHome();break}
     case'xlsx':if(!window.XLSX){toast(t('libLoading'));break}{const n=fileBase()+'.xlsx';download(n,buildXlsx());logExport('excel',n)}break;
     case'pdf':if(!window.jspdf){toast(t('libLoading'));break}{const n=fileBase()+'.pdf';download(n,buildPdf());logExport('pdf',n)}break;
     case'share':share();break;

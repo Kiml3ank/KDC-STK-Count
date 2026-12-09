@@ -74,7 +74,7 @@ flowchart TD
 | Situation | What to do |
 |---|---|
 | A new ERP file arrives during a count | Upload it with the option ticked. The count moves to the new list and keeps its ticks. |
-| A count was started by mistake | Report › **Delete this count**, tapped twice. Only open counts can be deleted. |
+| A count was started by mistake | Tap the 🗑 button next to its card on the home screen, then tap **Delete?** to confirm. Or use Report › **Delete this count**. Only open counts can be deleted. |
 | Ticked the wrong car | Tap **Undo** in the message, or open the car › **Not found**. |
 | Closed counts | They're kept as history and can't be changed or deleted. |
 | Android app (APK) | Each phone keeps its own data. Split the showrooms between checkers. Uninstalling deletes the data; installing a new APK over the old one keeps it. |
