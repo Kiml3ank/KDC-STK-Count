@@ -161,6 +161,14 @@ function syncOpenSessions(imp, erpDate, t) {
   const res = { sessions: 0, added: 0, removed: 0 };
   for (const s of db.sessions) {
     if (s.status !== 'open') continue;
+    syncSession(s, t, res);
+    s.erp_import_id = imp; s.erp_date = erpDate;
+    res.sessions++;
+  }
+  return res;
+}
+function syncSession(s, t, res) {
+  {
     const rooms = new Set(s.showroom_ids);
     const want = db.vehicles.filter(v => v.in_erp && rooms.has(v.showroom_id));
     const cars = new Map(want.filter(v => !isBike(v.car_type)).map(v => [v.id, v]));
@@ -187,10 +195,23 @@ function syncOpenSessions(imp, erpDate, t) {
       if (q) { if (q.expected !== b.n) { q.expected = b.n; q.updated_at = t; } }
       else db.qty.push({ session_id: s.id, model: m, maker: b.maker, expected: b.n, counted: 0, counted_by_name: null, counted_at: null, updated_at: t });
     }
-    s.erp_import_id = imp; s.erp_date = erpDate;
-    res.sessions++;
   }
   return res;
+}
+function addShowrooms(sid, body) {
+  const ids = [...new Set((body.showroom_ids || []).map(Number).filter(Boolean))];
+  if (!ids.length) fail(400, 'Pick at least one showroom');
+  const s = sessionOf(sid);
+  if (s.status !== 'open') fail(409, 'This count is closed');
+  const busy = db.sessions.find(x => x.status === 'open' && x.id !== sid && x.showroom_ids.some(i => ids.includes(i)));
+  if (busy) throw { status: 409, message: 'busy', session_id: busy.id, session_name: busy.name };
+  const R = roomById(), t = now(), before = liveTotals(sid).total;
+  for (const i of ids) if (!R.has(i)) fail(400, 'Unknown showroom');
+  s.showroom_ids = [...new Set([...s.showroom_ids, ...ids])];
+  syncSession(s, t, { added: 0, removed: 0 });
+  const codes = s.showroom_ids.map(i => R.get(i).code).sort();
+  s.name = codes.length > 3 ? codes.slice(0, 3).join(', ') + ` +${codes.length - 3}` : codes.join(', ');
+  return { id: sid, name: s.name, added: liveTotals(sid).total - before };
 }
 
 /* ---------- counts ---------- */
@@ -317,6 +338,7 @@ async function call(method, url, body) {
     const sessions = db.sessions.slice().sort((a, b) => (a.status === 'closed') - (b.status === 'closed') || (key(b) > key(a)) - (key(b) < key(a))).slice(0, 40).map(s => {
       const o = { id: s.id, name: s.name, status: s.status, erp_date: s.erp_date, started_at: s.started_at, closed_at: s.closed_at, total_cars: s.total_cars, found_count: s.found_count,
         missing_count: s.missing_count, wrong_park_count: s.wrong_park_count, started_by_name: sessionOut(s).started_by_name };
+      if (s.status === 'open') o.showroom_ids = s.showroom_ids.slice();
       if (s.status === 'open') { const tt = liveTotals(s.id); Object.assign(o, { total_cars: tt.total, found_count: tt.found, missing_count: tt.missing, wrong_park_count: tt.wrong }); }
       return o;
     });
@@ -349,6 +371,7 @@ async function call(method, url, body) {
       return clone({ ok: true, items: changed.map(i => itemOut(i, V)) });
     }
     if (p[2] === 'close' && M === 'POST') { const r = closeSession(sid); await save(); return r; }
+    if (p[2] === 'showrooms' && M === 'POST') { const r = addShowrooms(sid, body); await save(); return r; }
     if (p[2] === 'delete' && M === 'POST') { const r = deleteSession(sid); await save(); return r; }
     if (p[2] === 'corrections' && M === 'GET') {
       const V = vehById(), Rm = roomById();

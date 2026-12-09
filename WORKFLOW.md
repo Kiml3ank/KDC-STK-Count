@@ -45,6 +45,7 @@ flowchart TD
 2. Tap **Start count**.
    - Each showroom can be in only one open count. If one is already open, the app opens it instead of making a second one.
    - To continue later, tap the **Continue** card. It shows when the count was started and by whom.
+3. **To add a showroom to a count that's running** (e.g. TP is open and you want SRM too): tick SRM on the home screen, then tap **Add to TP, +N cars**. The cars join the same list, the ticks so far stay, and phones already counting get the new cars on their own.
 
 ### 3. Count in the yard (checkers)
 1. Find the frame plate and type the **last 6 characters**.
@@ -74,6 +75,7 @@ flowchart TD
 | Situation | What to do |
 |---|---|
 | A new ERP file arrives during a count | Upload it with the option ticked. The count moves to the new list and keeps its ticks. |
+| Another showroom must join a count that's running | Tick it on the home screen › **Add to …**. Don't start a second count. |
 | A count was started by mistake | Tap the 🗑 button next to its card on the home screen, then tap **Delete?** to confirm. Or use Report › **Delete this count**. Only open counts can be deleted. |
 | Ticked the wrong car | Tap **Undo** in the message, or open the car › **Not found**. |
 | Closed counts | They're kept as history and can't be changed or deleted. |

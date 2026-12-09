@@ -293,8 +293,18 @@ function doImport(user, body, ip) {
 function syncOpenSessions(imp, erpDate, t) {
   const res = { sessions: 0, added: 0, removed: 0 };
   for (const s of all("SELECT id FROM count_sessions WHERE status='open'")) {
+    syncSession(s.id, t, res);
+    run('UPDATE count_sessions SET erp_import_id=?, erp_date=? WHERE id=?', imp, erpDate, s.id);
+    res.sessions++;
+  }
+  return res;
+}
+// Makes one open count match its showrooms in the vehicles table, keeping every tick.
+function syncSession(sid, t, res) {
+  const s = { id: sid };
+  {
     const rooms = all('SELECT showroom_id FROM count_session_showrooms WHERE session_id=?', s.id).map(r => r.showroom_id);
-    if (!rooms.length) continue;
+    if (!rooms.length) return res;
     const want = all(`SELECT * FROM vehicles WHERE in_erp=1 AND showroom_id IN (${rooms.map(() => '?').join(',')})`, ...rooms);
     const cars = new Map(want.filter(v => !isBike(v.car_type)).map(v => [v.id, v]));
     const items = all('SELECT id, vehicle_id, found FROM count_items WHERE session_id=?', s.id);
@@ -319,10 +329,34 @@ function syncOpenSessions(imp, erpDate, t) {
       if (one('SELECT 1 AS x FROM count_qty WHERE session_id=? AND model=?', s.id, m)) run('UPDATE count_qty SET expected=?, updated_at=? WHERE session_id=? AND model=? AND expected<>?', b.n, t, s.id, m, b.n);
       else run('INSERT INTO count_qty(session_id,model,maker,expected,updated_at) VALUES(?,?,?,?,?)', s.id, m, b.maker, b.n, t);
     }
-    run('UPDATE count_sessions SET erp_import_id=?, erp_date=? WHERE id=?', imp, erpDate, s.id);
-    res.sessions++;
   }
   return res;
+}
+const countName = codes => codes.length > 3 ? codes.slice(0, 3).join(', ') + ` +${codes.length - 3}` : codes.join(', ');
+// Adds showrooms to an open count: their cars join the same list, ticks so far are kept.
+function addShowrooms(user, sid, body, ip) {
+  const ids = [...new Set((body.showroom_ids || []).map(Number).filter(Boolean))];
+  if (!ids.length) fail(400, 'Pick at least one showroom');
+  return tx(() => {
+    const s = sessionRow(sid);
+    if (s.status !== 'open') fail(409, 'This count is closed');
+    const busy = one(`SELECT s.id, s.name FROM count_sessions s JOIN count_session_showrooms r ON r.session_id = s.id
+      WHERE s.status = 'open' AND s.id <> ? AND r.showroom_id IN (${ids.map(() => '?').join(',')}) LIMIT 1`, sid, ...ids);
+    if (busy) { const e = new HttpError(409, 'busy'); e.extra = { session_id: busy.id, session_name: busy.name }; throw e; }
+    const t = now(), before = liveTotals(sid);
+    const fresh = ids.filter(i => !s.showroom_ids.includes(i));
+    for (const i of fresh) {
+      if (!one('SELECT 1 AS x FROM showrooms WHERE id=?', i)) fail(400, 'Unknown showroom');
+      run('INSERT INTO count_session_showrooms(session_id,showroom_id) VALUES(?,?)', sid, i);
+    }
+    syncSession(sid, t, { added: 0, removed: 0 });
+    const codes = [...s.showroom_ids, ...fresh].map(i => one('SELECT code FROM showrooms WHERE id=?', i).code).sort();
+    const name = countName(codes);
+    run('UPDATE count_sessions SET name=? WHERE id=?', name, sid);
+    const added = liveTotals(sid).total - before.total;
+    audit(user, 'session.add_showrooms', 'count_session', sid, { name: s.name }, { name, added }, ip);
+    return { id: sid, name, added };
+  });
 }
 function liveTotals(sid) {
   const a = one('SELECT COUNT(*) AS total, COALESCE(SUM(found),0) AS found, COALESCE(SUM(is_wrong_park),0) AS wrong FROM count_items WHERE session_id=?', sid);
@@ -540,6 +574,7 @@ async function api(req, res, url) {
       LEFT JOIN vehicles v ON v.showroom_id = s.id AND v.in_erp = 1 WHERE s.is_active=1 GROUP BY s.id ORDER BY s.sort_order, cars DESC, s.code`);
     const sessions = all(`SELECT s.id, s.name, s.status, s.erp_date, s.started_at, s.closed_at, s.total_cars, s.found_count, s.missing_count, s.wrong_park_count,
       u.display_name AS started_by_name FROM count_sessions s JOIN users u ON u.id=s.started_by ORDER BY s.status='closed', COALESCE(s.closed_at, s.started_at) DESC LIMIT 40`);
+    for (const s of sessions) if (s.status === 'open') s.showroom_ids = all('SELECT showroom_id FROM count_session_showrooms WHERE session_id=?', s.id).map(r => r.showroom_id);
     for (const s of sessions) if (s.status === 'open') { const tt = liveTotals(s.id); Object.assign(s, { total_cars: tt.total, found_count: tt.found, missing_count: tt.missing, wrong_park_count: tt.wrong }); }
     return send(res, 200, { import: imp || null, showrooms, sessions });
   }
@@ -570,6 +605,7 @@ async function api(req, res, url) {
       return send(res, 200, { ok: true, items: ids.length ? all(ITEM_SQL + ` WHERE ci.id IN (${ids.map(() => '?').join(',')})`, ...ids) : [] });
     }
     if (p[2] === 'close' && M === 'POST') { need(u, 'admin'); return send(res, 200, closeSession(u, sid, ip)); }
+    if (p[2] === 'showrooms' && M === 'POST') { need(u, 'admin', 'checker'); return send(res, 200, addShowrooms(u, sid, body, ip)); }
     if (p[2] === 'delete' && M === 'POST') { need(u, 'admin'); return send(res, 200, deleteSession(u, sid, ip)); }
     if (p[2] === 'corrections' && M === 'GET') {
       need(u, 'admin');
