@@ -2,7 +2,9 @@
 
 A stock-count app for a car yard. Type the **last 6 characters of a frame number** and the car is ticked off the ERP stock list. It's built for checkers walking a yard of hundreds of cars, often with weak signal.
 
-**Live demo:** https://kiml3ank.github.io/KDC-STK-Count/. Type any name, then tap **Try with sample data**. The demo uses 220 made-up cars, and everything stays in your browser.
+**Workflow:** [WORKFLOW.md](WORKFLOW.md), from the ERP file to the closed count.
+
+**Live demo:** https://kiml3ank.github.io/KDC-STK-Count/. Type any name, then tap **Try with sample data**. The demo uses 220 made-up cars, and everything stays in your browser. To test a newer ERP file mid-count, tap **Load next sample ERP file**.
 
 ![Count screen, car panel and report](docs/screenshots/overview.jpg)
 
