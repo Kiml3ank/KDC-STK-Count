@@ -153,7 +153,44 @@ function doImport(body) {
     const v = byId.get(c.vehicle_id);
     if (c.status === 'pending_erp' && v && v.showroom_id === c.to_showroom_id) { c.status = 'applied'; c.resolved_import_id = imp; c.resolved_at = t; applied++; }
   }
-  return { id: imp, rows: rows.length, corrections_applied: applied };
+  const sync = body.update_open === false ? { sessions: 0, added: 0, removed: 0 } : syncOpenSessions(imp, erpDate, t);
+  return { id: imp, rows: rows.length, corrections_applied: applied, open_updated: sync };
+}
+// Same as server.js: open counts move to the new list and keep their ticks.
+function syncOpenSessions(imp, erpDate, t) {
+  const res = { sessions: 0, added: 0, removed: 0 };
+  for (const s of db.sessions) {
+    if (s.status !== 'open') continue;
+    const rooms = new Set(s.showroom_ids);
+    const want = db.vehicles.filter(v => v.in_erp && rooms.has(v.showroom_id));
+    const cars = new Map(want.filter(v => !isBike(v.car_type)).map(v => [v.id, v]));
+    const have = new Set();
+    db.items = db.items.filter(it => {
+      if (it.session_id !== s.id) return true;
+      have.add(it.vehicle_id);
+      const v = cars.get(it.vehicle_id);
+      if (v) { if (it.expected_showroom_id !== v.showroom_id || it.expected_erp_status !== v.erp_status) Object.assign(it, { expected_showroom_id: v.showroom_id, expected_erp_status: v.erp_status, updated_at: t }); return true; }
+      if (it.found) return true;
+      res.removed++; return false;
+    });
+    for (const v of cars.values()) if (!have.has(v.id)) {
+      db.items.push({ id: nid('items'), session_id: s.id, vehicle_id: v.id, expected_showroom_id: v.showroom_id, expected_erp_status: v.erp_status,
+        found: 0, actual_showroom_id: null, checked_by: null, checked_by_name: null, checked_at: null, note: null, row_version: 0, updated_at: t });
+      res.added++;
+    }
+    const bikes = new Map();
+    for (const v of want) if (isBike(v.car_type)) { const k = v.model || '(no model)'; const b = bikes.get(k) || { maker: v.maker, n: 0 }; b.n++; bikes.set(k, b); }
+    db.qty = db.qty.filter(q => q.session_id !== s.id || bikes.has(q.model) || q.counted);
+    for (const q of db.qty) if (q.session_id === s.id && !bikes.has(q.model) && q.expected !== 0) { q.expected = 0; q.updated_at = t; }
+    for (const [m, b] of bikes) {
+      const q = db.qty.find(x => x.session_id === s.id && x.model === m);
+      if (q) { if (q.expected !== b.n) { q.expected = b.n; q.updated_at = t; } }
+      else db.qty.push({ session_id: s.id, model: m, maker: b.maker, expected: b.n, counted: 0, counted_by_name: null, counted_at: null, updated_at: t });
+    }
+    s.erp_import_id = imp; s.erp_date = erpDate;
+    res.sessions++;
+  }
+  return res;
 }
 
 /* ---------- counts ---------- */
@@ -338,7 +375,7 @@ const DEMO = /.github.io$/.test(location.hostname) || /[?&]demo=1/.test(location
 if (DEMO || location.hostname === 'appassets.androidplatform.net' || /[?&]local=1/.test(location.search)) window.KDC_LOCAL = { call, demo: DEMO, sampleRows };
 
 // Made-up ERP rows for the public demo. Not real stock.
-function sampleRows() {
+function sampleRows(version) {
   const rooms = ['YARD-A', 'YARD-B', 'SR-NORTH', 'SR-SOUTH', 'Shipping(CAR)'];
   const cars = [['Maker A', 'PU', 'Pickup 2.4 4x4', 'AT'], ['Maker A', 'SUV', 'SUV 7-seat 2.0', 'AT'], ['Maker B', 'PC', 'City sedan 1.5', 'CVT'],
     ['Maker B', 'PC', 'Hatchback 1.2', 'MT'], ['Maker C', 'VAN', 'Van 12-seat', 'MT'], ['Maker C', 'TRK', 'Light truck 3.0', 'MT']];
@@ -359,6 +396,22 @@ function sampleRows() {
     const m = i % 3 ? 'E-Scooter S1' : 'E-Scooter X2';
     rows.push({ frame_no: 'EVSDEMO' + String(1000000000 + i * 7), maker: 'Maker E', car_type: 'EV MC', model: m, color: colors[i % 4], gear: 'AT', new_used: 'NEW',
       showroom: i < 25 ? 'YARD-A' : 'SR-NORTH', erp_status: 'Available', booking_no: '' });
+  }
+  if (version === 2) {
+    // a newer ERP file: 15 cars sold, 12 new, 10 moved to another showroom, a few new bookings
+    const cars2 = rows.slice(12, 180);
+    const sold = new Set(cars2.filter((_, i) => i % 11 === 3).slice(0, 15).map(r => r.frame_no));
+    const out = rows.filter(r => !sold.has(r.frame_no)).map(r => ({ ...r }));
+    out.filter(r => r.car_type !== 'EV MC' && r.showroom !== 'Shipping(CAR)').filter((_, i) => i % 13 === 5).slice(0, 10)
+      .forEach(r => { r.showroom = rooms[(rooms.indexOf(r.showroom) + 1) % 4]; });
+    out.filter((r, i) => r.erp_status === 'Available' && i % 17 === 2).slice(0, 6).forEach(r => { r.erp_status = 'Booked'; r.booking_no = 'BK-' + String(1000 + rnd(8999)); });
+    for (let i = 0; i < 12; i++) {
+      const c = cars[rnd(cars.length)];
+      out.push({ frame_no: 'MR0DEMO' + String(10 + rnd(89)) + 'XB' + String(100000 + rnd(899999)), engine_no: 'EN' + String(1000000 + rnd(8999999)), maker: c[0], car_type: c[1],
+        model: c[2], color: colors[rnd(colors.length)], gear: c[3], new_used: 'NEW', showroom: rooms[rnd(4)], erp_status: 'Available', booking_no: '' });
+    }
+    for (let i = 0; i < 5; i++) out.push({ frame_no: 'EVSDEMO' + String(2000000000 + i * 7), maker: 'Maker E', car_type: 'EV MC', model: 'E-Scooter S1', color: 'White', gear: 'AT', new_used: 'NEW', showroom: 'YARD-A', erp_status: 'Available', booking_no: '' });
+    return out;
   }
   return rows;
 }
