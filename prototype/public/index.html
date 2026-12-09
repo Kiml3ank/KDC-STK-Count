@@ -171,6 +171,8 @@ dt{font-size:12px;font-weight:500;color:var(--mute)}dd{margin:0;font-weight:700;
 .zones{display:flex;flex-wrap:wrap;gap:10px}
 .zb{height:46px;border:2.5px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);background:#fff;font-size:14px;font-weight:700;padding:0 14px;white-space:nowrap}
 .zb[aria-pressed=true]{background:var(--red)}
+.zb.pick[aria-pressed=true]{background:var(--yel)}.zb:disabled{opacity:.45;box-shadow:none}
+.addroom{font-weight:800;font-size:15px;padding:0 12px;height:36px;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .zb.more{border-style:dashed;box-shadow:none;background:transparent}
 .allz{display:flex;flex-direction:column;gap:6px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:10px}
 .allz input{height:44px;border:2px solid var(--ink);border-radius:8px;padding:0 10px;font-size:16px;width:100%}
@@ -219,7 +221,7 @@ en:{langBtn:'ລາວ',loading:'Loading…',upload:'Upload ERP list',uploadHint
  setupTitle:'Create the admin account',setupHint:'First time on this server. This person can upload ERP lists, close counts and add users.',
  loginTitle:'Log in',username:'Username',password:'Password',displayName:'Name shown on checked cars',login:'Log in',create:'Create admin',
  hero:'Find every car.\nCheck every spot.',cont:'Continue {n}',progress:'{f} of {t} found, {w} wrong park',startedLine:'Started {t} by {by}',openUpd:'Move the open count to this file: {n}. Ticks are kept. New cars are added; cars gone from the ERP leave the count unless already ticked.',openDone:'{n} open count moved to this file: {a} cars added, {r} removed. Ticks kept.',openKeep:'Not moved: the open count still uses the old list. Close it and start a new count.',nextSample:'Load next sample ERP file',nextSampleHint:'Demo: a newer made-up file (some cars sold, some new, some moved) to test replacing the file.',busyRoom:'{n} is already being counted. Opening it.',
- delCount:'Delete this count',delShort:'Delete?',counting:'counting',addTo:'Add to {n}, +{c} cars',addedOk:'Added to {n}: {c} more cars. Ticks kept.',staleT:'Not connected to the server.',staleHint:'This is the list saved on this device at {t}. Changes and deletes will not work until the server PC runs start.bat.',retry:'Try again',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
+ delCount:'Delete this count',delShort:'Delete?',counting:'counting',srShort:'Showroom',addRoomT:'Add showroom',addRoomHint:'Pick showrooms to add to {n}. Their cars join this list; cars already ticked stay ticked.',addRoomGo:'Add, +{c} cars',addTo:'Add to {n}, +{c} cars',addedOk:'Added to {n}: {c} more cars. Ticks kept.',staleT:'Not connected to the server.',staleHint:'This is the list saved on this device at {t}. Changes and deletes will not work until the server PC runs start.bat.',retry:'Try again',delConfirm:'Tap again to delete. Every tick in this count is lost.',delHint:'Started by mistake? Delete it. Only open counts can be deleted.',deletedOk:'Count deleted.',newCount:'New count',roomsSum:'{n} showrooms, {c} cars',
  more:'Show all {n} showrooms',less:'Show fewer',cars:'{c} cars',start:'Start count, {c} cars',pickOne:'Pick at least one showroom',closedCounts:'Closed counts',
  closedLine:'{f} of {t} found, {m} missing',allFound:'{f} of {t} found',wrongN:'{n} wrong park',noneYet:'None yet.',erpLine:'ERP list {d}, {n} cars',
  updTitle:'Update ERP list',adminOnly:'Admin only',change:'Change',rowsRead:'{r} rows, {c} columns read',erpDate:'ERP report date',
@@ -251,7 +253,7 @@ lo:{langBtn:'EN',loading:'ກຳລັງໂຫຼດ…',upload:'ອັບໂ�
  setupTitle:'ສ້າງບັນຊີແອັດມິນ',setupHint:'ເປີດໃຊ້ຄັ້ງທຳອິດ. ຄົນນີ້ອັບໂຫຼດລາຍການ ERP, ປິດການນັບ ແລະ ເພີ່ມຜູ້ໃຊ້ໄດ້.',
  loginTitle:'ເຂົ້າສູ່ລະບົບ',username:'ຊື່ຜູ້ໃຊ້',password:'ລະຫັດຜ່ານ',displayName:'ຊື່ທີ່ສະແດງໃນລົດທີ່ກວດ',login:'ເຂົ້າສູ່ລະບົບ',create:'ສ້າງແອັດມິນ',
  hero:'ຊອກລົດທຸກຄັນ.\nກວດທຸກບ່ອນຈອດ.',cont:'ນັບ {n} ຕໍ່',progress:'ພົບ {f} ຈາກ {t}, ຈອດຜິດບ່ອນ {w}',startedLine:'ເລີ່ມ {t} ໂດຍ {by}',openUpd:'ຍ້າຍການນັບທີ່ເປີດຢູ່ໄປໃຊ້ໄຟລ໌ນີ້: {n}. ການໝາຍທີ່ກວດແລ້ວຍັງຢູ່. ລົດໃໝ່ຈະຖືກເພີ່ມ; ລົດທີ່ບໍ່ມີໃນ ERP ແລ້ວຈະອອກຈາກການນັບ ຖ້າຍັງບໍ່ໄດ້ໝາຍ.',openDone:'ຍ້າຍ {n} ການນັບໄປໃຊ້ໄຟລ໌ນີ້ແລ້ວ: ເພີ່ມ {a} ຄັນ, ອອກ {r} ຄັນ. ການໝາຍຍັງຢູ່.',openKeep:'ບໍ່ໄດ້ຍ້າຍ: ການນັບທີ່ເປີດຢູ່ຍັງໃຊ້ລາຍການເກົ່າ. ປິດອັນນັ້ນແລ້ວເລີ່ມນັບໃໝ່.',nextSample:'ໂຫຼດໄຟລ໌ ERP ຕົວຢ່າງໃໝ່',nextSampleHint:'ເດໂມ: ໄຟລ໌ສົມມຸດທີ່ໃໝ່ກວ່າ (ບາງຄັນຂາຍແລ້ວ, ບາງຄັນໃໝ່, ບາງຄັນຍ້າຍ) ເພື່ອທົດລອງປ່ຽນໄຟລ໌.',busyRoom:'{n} ກຳລັງນັບຢູ່ແລ້ວ. ເປີດອັນນັ້ນ.',
- delCount:'ລຶບການນັບນີ້',delShort:'ລຶບ?',counting:'ກຳລັງນັບ',addTo:'ເພີ່ມໃສ່ {n}, +{c} ຄັນ',addedOk:'ເພີ່ມໃສ່ {n} ແລ້ວ: ອີກ {c} ຄັນ. ການໝາຍຍັງຢູ່.',staleT:'ບໍ່ໄດ້ເຊື່ອມຕໍ່ເຊີບເວີ.',staleHint:'ນີ້ແມ່ນລາຍການທີ່ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ເມື່ອ {t}. ການປ່ຽນແປງ ແລະ ການລຶບຈະໃຊ້ບໍ່ໄດ້ ຈົນກວ່າຄອມເຊີບເວີເປີດ start.bat.',retry:'ລອງໃໝ່',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
+ delCount:'ລຶບການນັບນີ້',delShort:'ລຶບ?',counting:'ກຳລັງນັບ',srShort:'ໂຊຣູມ',addRoomT:'ເພີ່ມໂຊຣູມ',addRoomHint:'ເລືອກໂຊຣູມເພື່ອເພີ່ມໃສ່ {n}. ລົດຂອງໂຊຣູມນັ້ນຈະເຂົ້າລາຍການນີ້; ລົດທີ່ໝາຍແລ້ວຍັງຢູ່.',addRoomGo:'ເພີ່ມ, +{c} ຄັນ',addTo:'ເພີ່ມໃສ່ {n}, +{c} ຄັນ',addedOk:'ເພີ່ມໃສ່ {n} ແລ້ວ: ອີກ {c} ຄັນ. ການໝາຍຍັງຢູ່.',staleT:'ບໍ່ໄດ້ເຊື່ອມຕໍ່ເຊີບເວີ.',staleHint:'ນີ້ແມ່ນລາຍການທີ່ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ເມື່ອ {t}. ການປ່ຽນແປງ ແລະ ການລຶບຈະໃຊ້ບໍ່ໄດ້ ຈົນກວ່າຄອມເຊີບເວີເປີດ start.bat.',retry:'ລອງໃໝ່',delConfirm:'ແຕະອີກຄັ້ງເພື່ອລຶບ. ການໝາຍທັງໝົດໃນການນັບນີ້ຈະຫາຍ.',delHint:'ເລີ່ມຜິດບໍ? ລຶບອອກໄດ້. ລຶບໄດ້ສະເພາະການນັບທີ່ຍັງບໍ່ປິດ.',deletedOk:'ລຶບການນັບແລ້ວ.',newCount:'ເລີ່ມນັບໃໝ່',roomsSum:'{n} ໂຊຣູມ, {c} ຄັນ',
  more:'ສະແດງທັງໝົດ {n} ໂຊຣູມ',less:'ສະແດງໜ້ອຍລົງ',cars:'{c} ຄັນ',start:'ເລີ່ມນັບ, {c} ຄັນ',pickOne:'ເລືອກຢ່າງໜ້ອຍ 1 ໂຊຣູມ',closedCounts:'ການນັບທີ່ປິດແລ້ວ',
  closedLine:'ພົບ {f} ຈາກ {t}, ຍັງບໍ່ພົບ {m}',allFound:'ພົບ {f} ຈາກ {t}',wrongN:'ຈອດຜິດບ່ອນ {n}',noneYet:'ຍັງບໍ່ມີ.',erpLine:'ລາຍການ ERP {d}, {n} ຄັນ',
  updTitle:'ອັບເດດລາຍການ ERP',adminOnly:'ສະເພາະແອັດມິນ',change:'ປ່ຽນ',rowsRead:'ອ່ານ {r} ແຖວ, {c} ຖັນ',erpDate:'ວັນທີລາຍງານ ERP',
@@ -561,7 +563,7 @@ function renderHead(){
   const keep=document.activeElement&&document.activeElement.id==='q';
   h.innerHTML=`<div class="row"><button type="button" class="nb ib sm" data-act="home" aria-label="${t('home')}">${I.back}</button>
    <div style="flex:1"><h1>${esc(s.session.name)}</h1><p class="sub">${t('erpOf')} ${esc(s.session.erp_date)}${s.session.status==='closed'?' · '+esc(t('closedRO')):''}</p></div>
-   ${pend||S.offline?`<span class="pill">${t('offline')} ${pend}</span>`:''}${langBtn('ib sm').replace('lang ib sm','lang sm')}</div>
+   ${pend||S.offline?`<span class="pill">${t('offline')} ${pend}</span>`:''}${s.session.status==='open'&&can('admin','checker')?`<button type="button" class="nb addroom" data-act="addRoomsOpen" aria-label="${esc(t('addRoomT'))}">＋ ${esc(t('srShort'))}</button>`:''}${langBtn('ib sm').replace('lang ib sm','lang sm')}</div>
   <div class="row between" style="align-items:flex-end"><p class="big">${c.found}<span class="of">/${c.total}</span><small> ${t('foundLow')}</small></p>${pend||S.offline?'':`<span class="small mute" style="font-weight:600;padding-bottom:6px">${t('synced')}</span>`}</div>
   <form class="search" id="sform" autocomplete="off"><label class="nb"><span aria-hidden="true">#</span><input id="q" inputmode="numeric" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="${t('searchLabel')}" placeholder="${t('searchLabel')}" value="${esc(S.q)}"></label>
   <button type="submit" class="nb go" aria-label="${t('searchLabel')}">${I.search}</button></form>
@@ -617,6 +619,7 @@ function quick(q){
 }
 function renderSheet(){
   const sh=$('#sheet'),s=S.sess;
+  if(S.addRooms&&s){renderAddRooms(sh,s);return}
   if(!S.open||!s){sh.hidden=true;sh.innerHTML='';return}
   const it=s.items.get(S.open);if(!it){S.open=null;sh.hidden=true;return}
   const ro=s.session.status==='closed'||!can('admin','checker'),w=isWrong(it),atSys=!!(it.found&&it.actual_showroom_id===it.expected_showroom_id);
@@ -644,7 +647,26 @@ function renderSheet(){
   </section>`;
   sh.hidden=false;
 }
-function closeCar(){S.open=null;S.showAllZ=false;S.zq='';renderSheet();renderList();focusQ()}
+// "Add showroom" panel inside a count: the picked showrooms' cars join this count, ticks are kept.
+function renderAddRooms(sh,s){
+  const h=S.home||{showrooms:[],sessions:[]},mine=s.session.showroom_ids,a=S.addRooms;
+  const busyIn=id=>(h.sessions||[]).find(o=>o.status==='open'&&o.id!==s.session.id&&(o.showroom_ids||[]).includes(id));
+  const rooms=(h.showrooms||[]).filter(r=>r.cars>0&&!mine.includes(r.id));
+  const cars=rooms.filter(r=>a.sel.has(r.id)).reduce((n,r)=>n+r.cars,0);
+  sh.innerHTML=`<button type="button" class="bd" data-act="closeAdd" aria-label="${t('back')}"></button>
+  <section role="dialog" aria-modal="true" aria-label="${esc(t('addRoomT'))}"><div class="row between"><h2 style="font-size:22px;font-weight:800">${t('addRoomT')}</h2>
+   <button type="button" class="nb ib sm" data-act="closeAdd" aria-label="${t('back')}">${I.x}</button></div>
+   <p class="small mute">${esc(t('addRoomHint',{n:s.session.name}))}</p>
+   ${a.loading?`<p class="mute">${t('loading')}</p>`:rooms.length?`<div class="zones">${rooms.map(r=>{const b=busyIn(r.id);return`<button type="button" class="zb pick" data-act="addRoomPick" data-id="${r.id}" aria-pressed="${a.sel.has(r.id)}" ${b?'disabled':''}>${esc(r.code)} · ${r.cars}${b?' · '+esc(t('counting')):''}</button>`}).join('')}</div>`:`<p class="mute">${t('none')}</p>`}
+   <button type="button" class="nb btn yel" data-act="addRoomGo" ${a.sel.size&&!S.busy?'':'disabled'}>${a.sel.size?esc(t('addRoomGo',{c:cars})):t('pickOne')}</button></section>`;
+  sh.hidden=false;
+}
+async function openAddRooms(){
+  S.open=null;S.addRooms={sel:new Set(),loading:true};renderSheet();
+  try{S.home=await call('GET','home');LS.set('home',S.home)}catch(e){}
+  if(S.addRooms){S.addRooms.loading=false;renderSheet()}
+}
+function closeCar(){S.addRooms=null;S.open=null;S.showAllZ=false;S.zq='';renderSheet();renderList();focusQ()}
 
 /* ================= report ================= */
 function fileBase(){const s=S.sess.session,codes=s.showroom_ids.map(code).join('_').replace(/[^A-Za-z0-9_-]+/g,'').slice(0,80);return `${String(s.closed_at||s.started_at).slice(0,10).replace(/-/g,'')}_Stock_Count_${codes||'All'}`}
@@ -804,6 +826,12 @@ document.addEventListener('click',async e=>{
     case'toCount':S.view='count';render();focusQ();break;
     case'closeS':closeS();break;
     case'delS':delS();break;
+    case'addRoomsOpen':openAddRooms();break;
+    case'closeAdd':closeCar();break;
+    case'addRoomPick':{const a=S.addRooms;if(a){a.sel.has(id)?a.sel.delete(id):a.sel.add(id);renderSheet()}break}
+    case'addRoomGo':{const a=S.addRooms,sid=S.sess.session.id;if(!a||!a.sel.size)break;S.busy=true;renderSheet();
+      try{const r=await call('POST',`sessions/${sid}/showrooms`,{showroom_ids:[...a.sel]});S.busy=false;S.addRooms=null;await loadSess(sid,true);render();toast(t('addedOk',{n:r.name,c:r.added}));focusQ()}
+      catch(err){S.busy=false;if(err.session_id){S.addRooms=null;toast(t('busyRoom',{n:err.session_name}));await openSession(err.session_id);break}toast(err.message);renderSheet()}break}
     case'addTo':{S.busy=true;render();try{const r=await call('POST',`sessions/${id}/showrooms`,{showroom_ids:[...S.sel]});S.sel.clear();LS.set('sel',[]);S.busy=false;toast(t('addedOk',{n:r.name,c:r.added}));await openSession(id)}
       catch(err){S.busy=false;if(err.session_id){toast(t('busyRoom',{n:err.session_name}));await openSession(err.session_id);break}toast(err.message);render()}break}
     case'delCard':{
@@ -857,7 +885,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open)closeCar();i
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();if(S.view==='count'||S.view==='report')poll()}});
 
 // Android back button: close the car panel, then go home; only leave the app from home.
-window.kdcBack=()=>{if(S.open){closeCar();return true}if(['count','report','import','account'].includes(S.view)){clearTimeout(pollT);goHome();return true}return false};
+window.kdcBack=()=>{if(S.open||S.addRooms){closeCar();return true}if(['count','report','import','account'].includes(S.view)){clearTimeout(pollT);goHome();return true}return false};
 /* ================= start ================= */
 async function init(){
   if(!LOCAL&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
