@@ -255,7 +255,7 @@ en:{langBtn:'ລາວ',loading:'Loading…',upload:'Upload ERP list',uploadHint
  checking:'Checking the file…',saving:'Saving…',imported:'ERP list saved: {n} cars.',
  erpOf:'ERP list of',offline:'Offline, waiting',synced:'Synced',foundLow:'found',searchLabel:'Last 6 of frame',
  all:'All',missing:'Missing',found:'Found',wrong:'Wrong park',bikes:'Motorbikes',noMatch:'No car ending in {q} on this list. Recheck the frame plate.',
- manyMatch:'{n} cars end in {q}. Tap the right one.',already:'{q} already found by {by}, {z}',markedAt:'{q} found at {z}',wrongAt:'{q} WRONG PARK: ERP {a}, found {b}',
+ oneMatch:'1 car matches. Check it, then tap its box.',manyMatch:'{n} cars end in {q}. Tap the right one.',already:'{q} already found by {by}, {z}',markedAt:'{q} found at {z}',wrongAt:'{q} WRONG PARK: ERP {a}, found {b}',
  close:'Close count',report:'Report',engine:'Engine#',booking:'Booking#',where:'Where is it parked?',atSystem:'Where the ERP says',elsewhere:'Or somewhere else',
  allN:'All {n}',searchZone:'Search all showrooms',note:'Note (optional)',checkedBy:'Checked by {by}, {at}',notChecked:'Not checked yet',notFound:'Not found',done:'Done',
  erpSays:'ERP says ',notCounted:'Not counted yet',markFound:'Mark found',markNot:'Mark not found',undo:'Undo',changeSpot:'Change spot',
@@ -287,7 +287,7 @@ lo:{langBtn:'EN',loading:'ກຳລັງໂຫຼດ…',upload:'ອັບໂ�
  checking:'ກຳລັງກວດໄຟລ໌…',saving:'ກຳລັງບັນທຶກ…',imported:'ບັນທຶກລາຍການ ERP ແລ້ວ: {n} ຄັນ.',
  erpOf:'ລາຍການ ERP ວັນທີ',offline:'ອອບໄລນ໌, ລໍຖ້າ',synced:'ຊິ້ງແລ້ວ',foundLow:'ພົບແລ້ວ',searchLabel:'ເລກຖັງ 6 ໂຕທ້າຍ',
  all:'ທັງໝົດ',missing:'ຍັງບໍ່ພົບ',found:'ພົບແລ້ວ',wrong:'ຈອດຜິດບ່ອນ',bikes:'ລົດຈັກ',noMatch:'ບໍ່ມີລົດທີ່ລົງທ້າຍດ້ວຍ {q} ໃນລາຍການນີ້. ກວດເລກຖັງຄືນອີກຄັ້ງ.',
- manyMatch:'ມີ {n} ຄັນລົງທ້າຍດ້ວຍ {q}. ແຕະຄັນທີ່ຖືກ.',already:'{q} ພົບແລ້ວໂດຍ {by}, {z}',markedAt:'{q} ພົບຢູ່ {z}',wrongAt:'{q} ຈອດຜິດບ່ອນ: ERP {a}, ພົບ {b}',
+ oneMatch:'ພົບ 1 ຄັນ. ກວດເບິ່ງ ແລ້ວແຕະຊ່ອງຂອງລົດ.',manyMatch:'ມີ {n} ຄັນລົງທ້າຍດ້ວຍ {q}. ແຕະຄັນທີ່ຖືກ.',already:'{q} ພົບແລ້ວໂດຍ {by}, {z}',markedAt:'{q} ພົບຢູ່ {z}',wrongAt:'{q} ຈອດຜິດບ່ອນ: ERP {a}, ພົບ {b}',
  close:'ປິດການນັບ',report:'ລາຍງານ',engine:'ເລກຈັກ',booking:'ເລກຈອງ',where:'ລົດຈອດຢູ່ໃສ?',atSystem:'ຢູ່ບ່ອນຕາມ ERP',elsewhere:'ຫຼື ຢູ່ບ່ອນອື່ນ',
  allN:'ທັງໝົດ {n}',searchZone:'ຄົ້ນຫາໂຊຣູມທັງໝົດ',note:'ໝາຍເຫດ (ບໍ່ບັງຄັບ)',checkedBy:'ກວດໂດຍ {by}, {at}',notChecked:'ຍັງບໍ່ໄດ້ກວດ',notFound:'ບໍ່ພົບ',done:'ສຳເລັດ',
  erpSays:'ERP: ',notCounted:'ຍັງບໍ່ໄດ້ນັບ',markFound:'ໝາຍວ່າພົບແລ້ວ',markNot:'ໝາຍວ່າບໍ່ພົບ',undo:'ຍົກເລີກ',changeSpot:'ປ່ຽນບ່ອນ',
@@ -633,17 +633,16 @@ function markFound(it,shId){
   const undo=()=>addEvent(before.found?{action:'set_showroom',item_id:it.id,showroom_id:before.actual}:{action:'mark_not_found',item_id:it.id});
   return undo;
 }
-// Typing the 6th character with exactly one match marks the car found where the ERP says.
+// Typing the 6th character only shows the matching car. The checker taps it to mark it found.
 function quick(q){
   const s=S.sess,hits=[...s.items.values()].filter(it=>it.l6===q);
   if(hits.length===1){
     const it=hits[0];
     if(it.found){setFlash('info',t('already',{q,by:it.checked_by_name||'',z:code(it.actual_showroom_id)}))}
-    else{const undo=markFound(it);if(!undo)return;setFlash('ok',t('markedAt',{q,z:code(it.expected_showroom_id)}));
-      toast(`${q} ${it.model||''}`,[[t('undo'),()=>{undo();renderList()}],[t('changeSpot'),()=>{S.open=it.id;S.showAllZ=false;renderSheet()}]])}
+    else{S.filter='all';setFlash('info',t('oneMatch'));renderList();return}
     S.q='';renderList();focusQ();return;
   }
-  if(hits.length>1){setFlash('info',t('manyMatch',{n:hits.length,q}));renderHead();return}
+  if(hits.length>1){S.filter='all';setFlash('info',t('manyMatch',{n:hits.length,q}));renderList();return}
   setFlash('bad',t('noMatch',{q}));renderHead();
 }
 function renderSheet(){
@@ -695,7 +694,7 @@ async function openAddRooms(){
   try{S.home=await call('GET','home');LS.set('home',S.home)}catch(e){}
   if(S.addRooms){S.addRooms.loading=false;renderSheet()}
 }
-function closeCar(){S.addRooms=null;S.open=null;S.showAllZ=false;S.zq='';renderSheet();renderList();focusQ()}
+function closeCar(){const it=S.open&&S.sess&&S.sess.items.get(S.open);if(it&&it.found&&S.q&&it.frame_no.endsWith(S.q)){S.q='';S.flash=null}S.addRooms=null;S.open=null;S.showAllZ=false;S.zq='';renderSheet();renderList();focusQ()}
 
 /* ================= report ================= */
 function fileBase(){const s=S.sess.session,codes=s.showroom_ids.map(code).join('_').replace(/[^A-Za-z0-9_-]+/g,'').slice(0,80);return `${String(s.closed_at||s.started_at).slice(0,10).replace(/-/g,'')}_Stock_Count_${codes||'All'}`}
@@ -929,7 +928,7 @@ document.addEventListener('click',async e=>{
     case'doImport':doImport();break;
     case'filter':S.filter=v;S.limit=300;renderList();break;
     case'moreRows':S.limit=1e9;renderList();break;
-    case'tick':{const it=S.sess.items.get(id);if(!it)break;if(it.found){const prev=it.actual_showroom_id;if(addEvent({action:'mark_not_found',item_id:id}))toast(`${it.l6} ${t('notFound')}`,[[t('undo'),()=>{addEvent({action:'set_showroom',item_id:id,showroom_id:prev});renderList()}]])}else{const undo=markFound(it);if(undo)toast(`${it.l6} ${t('found')}`,[[t('undo'),()=>{undo();renderList()}]])}renderList();break}
+    case'tick':{const it=S.sess.items.get(id);if(!it)break;if(it.found){const prev=it.actual_showroom_id;if(addEvent({action:'mark_not_found',item_id:id}))toast(`${it.l6} ${t('notFound')}`,[[t('undo'),()=>{addEvent({action:'set_showroom',item_id:id,showroom_id:prev});renderList()}]])}else{const undo=markFound(it);if(undo){toast(t('markedAt',{q:it.l6,z:code(it.expected_showroom_id)}),[[t('undo'),()=>{undo();renderList()}],[t('changeSpot'),()=>{S.open=it.id;S.showAllZ=false;renderSheet()}]]);if(S.q){S.q='';S.flash=null;renderList();focusQ();break}}}renderList();break}
     case'car':S.open=id;S.showAllZ=false;S.zq='';renderSheet();break;
     case'closeCar':closeCar();break;
     case'pickZ':{const it=S.sess.items.get(S.open),z=Number(b.dataset.z);if(it&&z){if(addEvent({action:'set_showroom',item_id:it.id,showroom_id:z})){if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}S.showAllZ=false;S.zq='';renderSheet();renderList()}}break}

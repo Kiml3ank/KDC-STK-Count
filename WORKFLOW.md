@@ -15,7 +15,8 @@ flowchart TD
     F --> H
     G --> H[Checkers: type the last 6 of the frame number]
     H --> I{How many cars match?}
-    I -->|one| J[Marked found where the ERP says<br/>Undo or Change spot if needed]
+    I -->|one| T[Check the car, tap its box]
+    T --> J[Marked found where the ERP says<br/>Undo or Change spot if needed]
     I -->|several| K[Tap the right car]
     I -->|none| L[Check the frame plate again]
     K --> J
@@ -61,7 +62,7 @@ flowchart TD
 ### 3. Count in the yard (checkers)
 1. Find the frame plate and type the **last 6 characters**.
 2. What happens next:
-   - **One car matches:** it's marked **found** where the ERP says. A message shows **Undo** and **Change spot**.
+   - **One car matches:** check the model and color, then **tap its box** to mark it **found** where the ERP says. A message shows **Undo** and **Change spot**.
    - **Several cars match:** they're listed. Tap the right one.
    - **No car matches:** "not on this list". Check the plate again.
 3. If the car is in a **different showroom** from the ERP's, tap **Change spot** and pick where it really is. It becomes **Wrong park**.

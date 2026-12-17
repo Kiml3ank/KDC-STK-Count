@@ -2,7 +2,7 @@
 
 > **User guide (workflow and how to use):** [open online](https://kiml3ank.github.io/KDC-STK-Count/guide.html) · or download [KDC STK Count - Guide.html](KDC%20STK%20Count%20-%20Guide.html) and open it in any browser.
 
-A stock-count app for a car yard. Type the **last 6 characters of a frame number** and the car is ticked off the ERP stock list. It's built for checkers walking a yard of hundreds of cars, often with weak signal.
+A stock-count app for a car yard. Type the **last 6 characters of a frame number**, tap the car, and it's ticked off the ERP stock list. It's built for checkers walking a yard of hundreds of cars, often with weak signal.
 
 **Workflow:** [WORKFLOW.md](WORKFLOW.md), from the ERP file to the closed count.
 
@@ -13,7 +13,7 @@ A stock-count app for a car yard. Type the **last 6 characters of a frame number
 ## What it does
 - **Import the ERP list.** It reads the Excel stock report (`.xls` / `.xlsx`) and finds the columns on its own. It shows what changed since the last import: new frames, updated cars, cars gone from the ERP.
 - **Count by showroom.** Pick one or more showrooms and start a count. Each showroom can have only one open count, so ticks never split between two lists.
-- **Type 6, done.** On the 6th character, if exactly one car matches, it's marked found where the ERP says it is. The message that appears has Undo and Change spot. When several cars share the same last 6, the app lists them.
+- **Type 6, tap once.** On the 6th character the app shows the matching car. Check it and tap its box to mark it found where the ERP says it is. The message that appears has Undo and Change spot. When several cars share the same last 6, the app lists them.
 - **Wrong park.** If a car is found in a different showroom from the ERP's, it's flagged. When the count is closed, it goes on a correction list for the ERP. The next import marks the correction done once the ERP agrees.
 - **Motorbikes by quantity.** Electric scooters are counted per model with − / +, not frame by frame.
 - **Report.** Totals, missing cars, wrong park and motorbikes by model. It exports Excel in the same columns as the ERP, a PDF summary, and a short text for the director.
