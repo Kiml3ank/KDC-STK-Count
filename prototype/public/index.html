@@ -441,9 +441,13 @@ async function onFile(file){
     const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
     let h=-1;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].some(c=>['frame','frameno','vin'].includes(norm(c)))){h=i;break}
     if(h<0)throw new Error('No "Frame#" header in sheet "'+sheet+'"');
-    const idx={},colMap={};rows[h].forEach((c,i)=>{const n=norm(c);for(const [k,,al] of ERP_COLS)if(idx[k]==null&&al.includes(n)){idx[k]=i;colMap[String(c).trim()]=k}});
+    // Some ERP reports have a two-row header: Engine#, Maker, Model... sit under a merged "Car Info" cell.
+    const known=c=>ERP_COLS.some(([,,al])=>al.includes(norm(c))),sub=rows[h+1]||[],fc=rows[h].findIndex(c=>['frame','frameno','vin'].includes(norm(c)));
+    const two=!String(sub[fc]??'').trim()&&sub.filter(known).length>=2;
+    const head=two?rows[h].map((c,i)=>String(sub[i]??'').trim()||c):rows[h];
+    const idx={},colMap={};head.forEach((c,i)=>{const n=norm(c);for(const [k,,al] of ERP_COLS)if(idx[k]==null&&al.includes(n)){idx[k]=i;colMap[String(c).trim()]=k}});
     const cars=[],seen=new Set(),dups=[],odd=[];
-    for(const r of rows.slice(h+1)){
+    for(const r of rows.slice(h+(two?2:1))){
       const f=String(r[idx.frame_no]??'').trim().toUpperCase();if(!f)continue;
       if(seen.has(f)){dups.push(f);continue}seen.add(f);if(f.length!==17)odd.push(f);
       const c={};for(const [k] of ERP_COLS.slice(0,11))c[k]=idx[k]==null?'':String(r[idx[k]]??'').trim();c.frame_no=f;cars.push(c);
@@ -457,7 +461,7 @@ async function onFile(file){
     const l4={};cars.forEach(c=>{const k=c.frame_no.slice(-6);l4[k]=(l4[k]||0)+1});const shared=Object.values(l4).filter(n=>n>1).reduce((a,n)=>a+n,0);
     if(shared)warn.push(`${shared} cars share their last 6 digits with another car. The count screen asks you to tap the right one.`);
     const preview=await call('POST','import/preview',{rows:cars,file_sha256:sha});
-    S.draft={fileName:file.name,sha,sheet,erpDate,cars,idx,colMap,headerCols:rows[h].filter(c=>String(c).trim()).length,warn,preview};
+    S.draft={fileName:file.name,sha,sheet,erpDate,cars,idx,colMap,headerCols:head.filter(c=>String(c).trim()).length,warn,preview};
     S.view='import';render();
   }catch(e){toast((e.message||String(e)));await goHome()}
 }
