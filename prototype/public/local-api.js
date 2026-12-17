@@ -47,7 +47,12 @@ function save() {
 /* ---------- lookups ---------- */
 const roomById = () => new Map(db.showrooms.map(s => [s.id, s]));
 const vehById = () => new Map(db.vehicles.map(v => [v.id, v]));
-const latestImport = () => db.imports.slice().sort((a, b) => (b.erp_date > a.erp_date) - (b.erp_date < a.erp_date) || b.id - a.id)[0] || null;
+// The list in use is the file the cars marked in_erp came from. No such cars = the list was deleted (or never uploaded).
+const currentImport = () => {
+  let id = 0;
+  for (const v of db.vehicles) if (v.in_erp && v.last_import_id > id) id = v.last_import_id;
+  return db.imports.find(i => i.id === id) || null;
+};
 function sessionOf(sid) {
   const s = db.sessions.find(x => x.id === sid);
   if (!s) fail(404, 'Count not found');
@@ -108,7 +113,8 @@ function diffImport(rows) {
 function previewOf(d, sha) {
   const short = x => ({ frame_no: (x.r || x.v).frame_no, model: (x.r || x.v).model, showroom: x.r ? x.r.showroom : x.v.showroom,
     fields: (x.fields || []).map(f => ({ field: f.field, old: f.old, new: f.new })) });
-  const same = db.imports.filter(i => sha && i.file_sha256 === sha).sort((a, b) => b.id - a.id)[0];
+  const cur = currentImport();
+  const same = cur && db.imports.filter(i => sha && i.file_sha256 === sha).sort((a, b) => b.id - a.id)[0];
   return {
     new_count: d.added.length, updated_count: d.updated.length + d.returned.length, removed_count: d.removed.length, unchanged_count: d.unchanged,
     changes: [
@@ -117,7 +123,7 @@ function previewOf(d, sha) {
       ...d.returned.slice(0, 300).map(x => ({ type: 'returned', ...short(x) })),
       ...d.removed.slice(0, 300).map(x => ({ type: 'removed', ...short(x) }))],
     same_file: same ? { file_name: same.file_name, erp_date: same.erp_date, imported_at: same.imported_at } : null,
-    first_import: !db.imports.length
+    first_import: !cur
   };
 }
 function showroomId(code, t) {
@@ -155,6 +161,18 @@ function doImport(body) {
   }
   const sync = body.update_open === false ? { sessions: 0, added: 0, removed: 0 } : syncOpenSessions(imp, erpDate, t);
   return { id: imp, rows: rows.length, corrections_applied: applied, open_updated: sync };
+}
+// Same as server.js: deletes the ERP car list; counts and reports keep the cars they show.
+function deleteImport(id) {
+  const imp = currentImport();
+  if (!imp || imp.id !== id) fail(409, 'The ERP list has changed. Open the home screen again.');
+  const used = new Set([...db.items, ...db.corrections].map(x => x.vehicle_id)), t = now(), before = db.vehicles.length;
+  const cars = db.vehicles.filter(v => v.in_erp).length;
+  db.vehicles = db.vehicles.filter(v => used.has(v.id));
+  for (const v of db.vehicles) if (v.in_erp) { v.in_erp = 0; v.updated_at = t; }
+  const keep = new Set([...db.vehicles.flatMap(v => [v.first_import_id, v.last_import_id]), ...db.sessions.map(s => s.erp_import_id), ...db.corrections.map(c => c.resolved_import_id)]);
+  db.imports = db.imports.filter(i => keep.has(i.id));
+  return { ok: true, cars, removed: before - db.vehicles.length };
 }
 // Same as server.js: open counts move to the new list and keep their ticks.
 function syncOpenSessions(imp, erpDate, t) {
@@ -203,6 +221,7 @@ function addShowrooms(sid, body) {
   if (!ids.length) fail(400, 'Pick at least one showroom');
   const s = sessionOf(sid);
   if (s.status !== 'open') fail(409, 'This count is closed');
+  if (!currentImport()) fail(400, 'Upload the ERP list first');
   const busy = db.sessions.find(x => x.status === 'open' && x.id !== sid && x.showroom_ids.some(i => ids.includes(i)));
   if (busy) throw { status: 409, message: 'busy', session_id: busy.id, session_name: busy.name };
   const R = roomById(), t = now(), before = liveTotals(sid).total;
@@ -218,7 +237,7 @@ function addShowrooms(sid, body) {
 function createSession(body) {
   const ids = [...new Set((body.showroom_ids || []).map(Number).filter(Boolean))];
   if (!ids.length) fail(400, 'Pick at least one showroom');
-  const imp = latestImport();
+  const imp = currentImport();
   if (!imp) fail(400, 'Upload the ERP list first');
   const busy = db.sessions.find(s => s.status === 'open' && s.showroom_ids.some(i => ids.includes(i)));
   if (busy) throw { status: 409, message: 'busy', session_id: busy.id, session_name: busy.name };
@@ -353,7 +372,7 @@ async function call(method, url, body) {
   if (R === 'users' && M === 'GET') return { users: [clone(me)] };
 
   if (R === 'home' && M === 'GET') {
-    const imp = latestImport(), cars = new Map();
+    const imp = currentImport(), cars = new Map();
     for (const v of db.vehicles) if (v.in_erp && v.showroom_id != null) cars.set(v.showroom_id, (cars.get(v.showroom_id) || 0) + 1);
     const showrooms = db.showrooms.filter(s => s.is_active).map(s => ({ id: s.id, code: s.code, is_in_transit: s.is_in_transit, cars: cars.get(s.id) || 0 }))
       .sort((a, b) => b.cars - a.cars || a.code.localeCompare(b.code));
@@ -372,6 +391,7 @@ async function call(method, url, body) {
   if (p[0] === 'import' && M === 'POST') {
     if (p[1] === 'preview') return clone(previewOf(diffImport(cleanRows(body.rows)), String(body.file_sha256 || '')));
     if (p.length === 1) { const r = doImport(body); await save(); return r; }
+    if (p[2] === 'delete') { const r = deleteImport(Number(p[1])); await save(); return r; }
   }
 
   if (p[0] === 'sessions') {

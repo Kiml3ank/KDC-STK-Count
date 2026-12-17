@@ -90,13 +90,14 @@ flowchart TD
 | Another showroom must join a count that's running | In the count tap **＋ Showroom**, or tick it on the home screen › **Add to …**. Don't start a second count. |
 | A count was started by mistake | Tap the 🗑 button next to its card on the home screen, then tap **Delete?** to confirm. Or use Report › **Delete this count**. Only open counts can be deleted. |
 | Ticked the wrong car | Tap **Undo** in the message, or open the car › **Not found**. |
+| Old ERP data should go | Tap the 🗑 button next to **ERP list** on the home screen, then tap **Delete?** to confirm, and upload the new file. Counts and reports stay, and files on the phone are not touched. |
 | Closed counts | They're kept as history and can't be changed or deleted. |
 | Android app (APK) | Each phone keeps its own data. Split the showrooms between checkers. Uninstalling deletes the data; installing a new APK over the old one keeps it. |
 
 ## Who can do what (web app with server)
 | | Admin | Checker | Manager |
 |---|:-:|:-:|:-:|
-| Upload ERP file | ✓ | | |
+| Upload or delete the ERP list | ✓ | | |
 | Start a count, tick cars | ✓ | ✓ | |
 | See counts and reports | ✓ | ✓ | ✓ |
 | Close or delete a count, correction list | ✓ | | |

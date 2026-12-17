@@ -231,7 +231,8 @@ function diffImport(rows) {
 function previewOf(d, sha) {
   const short = x => ({ frame_no: (x.r || x.v).frame_no, model: (x.r || x.v).model, showroom: x.r ? x.r.showroom : x.v.showroom,
     fields: (x.fields || []).map(f => ({ field: f.field, old: f.old, new: f.new })) });
-  const same = one('SELECT file_name, erp_date, imported_at FROM erp_imports WHERE file_sha256 = ? ORDER BY id DESC LIMIT 1', sha);
+  const cur = currentImport();
+  const same = cur && one('SELECT file_name, erp_date, imported_at FROM erp_imports WHERE file_sha256 = ? ORDER BY id DESC LIMIT 1', sha);
   return {
     new_count: d.added.length, updated_count: d.updated.length + d.returned.length, removed_count: d.removed.length, unchanged_count: d.unchanged,
     changes: [
@@ -240,7 +241,7 @@ function previewOf(d, sha) {
       ...d.returned.slice(0, 300).map(x => ({ type: 'returned', ...short(x) })),
       ...d.removed.slice(0, 300).map(x => ({ type: 'removed', ...short(x) }))],
     same_file: same || null,
-    first_import: !one('SELECT 1 AS x FROM erp_imports LIMIT 1')
+    first_import: !cur
   };
 }
 function showroomId(code, t) {
@@ -286,6 +287,27 @@ function doImport(user, body, ip) {
     const sync = body.update_open === false ? { sessions: 0, added: 0, removed: 0 } : syncOpenSessions(imp, erpDate, t);
     audit(user, 'erp.import', 'erp_import', imp, null, { file: body.file_name, erp_date: erpDate, rows: rows.length, new: d.added.length, removed: d.removed.length, corrections_applied: applied }, ip);
     return { id: imp, rows: rows.length, corrections_applied: Number(applied), open_updated: sync };
+  });
+}
+
+// The list in use is the file the cars marked in_erp came from. No such cars = the list was deleted (or never uploaded).
+const currentImport = () => one(`SELECT i.*, u.display_name AS imported_by_name FROM erp_imports i JOIN users u ON u.id=i.imported_by
+  WHERE i.id = (SELECT MAX(last_import_id) FROM vehicles WHERE in_erp=1)`) || null;
+// Deletes the ERP car list. Counts, ticks, reports and corrections stay, so the cars they show are kept, only hidden.
+function deleteImport(user, id, ip) {
+  return tx(() => {
+    const imp = currentImport();
+    if (!imp || imp.id !== id) fail(409, 'The ERP list has changed. Open the home screen again.');
+    const cars = one('SELECT COUNT(*) AS n FROM vehicles WHERE in_erp=1').n;
+    run('DELETE FROM vehicle_changes');
+    const removed = Number(run(`DELETE FROM vehicles WHERE id NOT IN (SELECT vehicle_id FROM count_items)
+      AND id NOT IN (SELECT vehicle_id FROM showroom_corrections)`).changes);
+    run('UPDATE vehicles SET in_erp=0, updated_at=? WHERE in_erp=1', now());
+    run(`DELETE FROM erp_imports WHERE id NOT IN (SELECT first_import_id FROM vehicles) AND id NOT IN (SELECT last_import_id FROM vehicles)
+      AND id NOT IN (SELECT erp_import_id FROM count_sessions)
+      AND id NOT IN (SELECT resolved_import_id FROM showroom_corrections WHERE resolved_import_id IS NOT NULL)`);
+    audit(user, 'erp.delete', 'erp_import', id, { file: imp.file_name, erp_date: imp.erp_date, cars }, null, ip);
+    return { ok: true, cars, removed };
   });
 }
 
@@ -343,6 +365,7 @@ function addShowrooms(user, sid, body, ip) {
   return tx(() => {
     const s = sessionRow(sid);
     if (s.status !== 'open') fail(409, 'This count is closed');
+    if (!currentImport()) fail(400, 'Upload the ERP list first');
     const busy = one(`SELECT s.id, s.name FROM count_sessions s JOIN count_session_showrooms r ON r.session_id = s.id
       WHERE s.status = 'open' AND s.id <> ? AND r.showroom_id IN (${ids.map(() => '?').join(',')}) LIMIT 1`, sid, ...ids);
     if (busy) { const e = new HttpError(409, 'busy'); e.extra = { session_id: busy.id, session_name: busy.name }; throw e; }
@@ -383,7 +406,7 @@ function sessionRow(sid) {
 function createSession(user, body, ip) {
   const ids = [...new Set((body.showroom_ids || []).map(Number).filter(Boolean))];
   if (!ids.length) fail(400, 'Pick at least one showroom');
-  const imp = one('SELECT * FROM erp_imports ORDER BY erp_date DESC, id DESC LIMIT 1');
+  const imp = currentImport();
   if (!imp) fail(400, 'Upload the ERP list first');
   // one open count per showroom: a second one would split the ticks between two lists
   const busy = one(`SELECT s.id, s.name FROM count_sessions s JOIN count_session_showrooms r ON r.session_id = s.id
@@ -608,7 +631,7 @@ async function api(req, res, url) {
   }
 
   if (R === 'home' && M === 'GET') {
-    const imp = one('SELECT i.*, u.display_name AS imported_by_name FROM erp_imports i JOIN users u ON u.id=i.imported_by ORDER BY erp_date DESC, i.id DESC LIMIT 1');
+    const imp = currentImport();
     const showrooms = all(`SELECT s.id, s.code, s.is_in_transit, COUNT(v.id) AS cars FROM showrooms s
       LEFT JOIN vehicles v ON v.showroom_id = s.id AND v.in_erp = 1 WHERE s.is_active=1 GROUP BY s.id ORDER BY s.sort_order, cars DESC, s.code`);
     const sessions = all(`SELECT s.id, s.name, s.status, s.erp_date, s.started_at, s.closed_at, s.total_cars, s.found_count, s.missing_count, s.wrong_park_count,
@@ -623,6 +646,7 @@ async function api(req, res, url) {
     need(u, 'admin');
     if (p[1] === 'preview') return send(res, 200, previewOf(diffImport(cleanRows(body.rows)), String(body.file_sha256 || '')));
     if (p.length === 1) return send(res, 200, doImport(u, body, ip));
+    if (p[2] === 'delete') return send(res, 200, deleteImport(u, Number(p[1]), ip));
   }
 
   if (p[0] === 'sessions') {
