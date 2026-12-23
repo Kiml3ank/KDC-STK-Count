@@ -26,21 +26,33 @@ function openIdb() {
 }
 async function load() {
   if (db) return;
-  try {
+  const read = async () => {
     idb = await openIdb();
-    db = await new Promise((ok, bad) => { const q = idb.transaction(STORE).objectStore(STORE).get('db'); q.onsuccess = () => ok(q.result); q.onerror = () => bad(q.error); });
+    return new Promise((ok, bad) => { const q = idb.transaction(STORE).objectStore(STORE).get('db'); q.onsuccess = () => ok(q.result); q.onerror = () => bad(q.error); });
+  };
+  let had = false;
+  try { had = localStorage.getItem(NAME + ':idb') === '1'; } catch (e) {}
+  try {
+    try { db = await read(); } catch (e) { db = await read(); }
+    // ask the browser not to clear the counts when it needs space
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) {
     idb = null;
+    // this device has saved counts but can't read them right now: never start empty over them
+    if (had) fail(503, 'Could not open the saved counts. Close the app and open it again. Nothing was deleted.');
     try { db = JSON.parse(localStorage.getItem(NAME)); } catch (e2) { db = null; }
   }
   if (!db) db = fresh();
 }
 function save() {
-  if (idb) return new Promise((ok, bad) => {
+  const put = () => new Promise((ok, bad) => {
     const tx = idb.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).put(db, 'db');
-    tx.oncomplete = () => ok(); tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error);
-  }).catch(() => fail(507, 'Could not save on this phone. Is the storage full?'));
+    tx.oncomplete = () => { try { localStorage.setItem(NAME + ':idb', '1'); } catch (e) {} ok(); };
+    tx.onerror = () => bad(tx.error); tx.onabort = () => bad(tx.error);
+  });
+  // iPadOS can close the storage while the app is in the background: open it again and retry
+  if (idb) return put().catch(async () => { idb = await openIdb(); return put(); }).catch(() => fail(507, 'Could not save on this phone. Is the storage full?'));
   try { localStorage.setItem(NAME, JSON.stringify(db)); } catch (e) { fail(507, 'Could not save on this phone. Is the storage full?'); }
 }
 
@@ -131,6 +143,13 @@ function diffImport(rows) {
   }
   for (const v of cur.values()) if (v.in_erp && !inFile.has(v.frame_no)) res.removed.push({ v });
   return res;
+}
+// The showrooms in a new file, biggest first, for picking where to count on the upload screen. counting = already in an open count.
+function roomsOf(rows, openCodes) {
+  const kinds = roomKinds(rows), n = new Map(), busy = new Set();
+  for (const r of rows) if (r.showroom) n.set(r.showroom, (n.get(r.showroom) || 0) + 1);
+  for (const c of openCodes) for (const x of [c, ...Object.values(roomMoves(c, kinds) || {})]) busy.add(x);
+  return [...n].map(([code, cars]) => ({ code, cars, counting: busy.has(code) })).sort((a, b) => b.cars - a.cars || a.code.localeCompare(b.code));
 }
 function previewOf(d, sha) {
   const short = x => ({ frame_no: (x.r || x.v).frame_no, model: (x.r || x.v).model, showroom: x.r ? x.r.showroom : x.v.showroom,
@@ -440,7 +459,11 @@ async function call(method, url, body) {
   if (R === 'showrooms' && M === 'GET') return { showrooms: db.showrooms.map(s => ({ id: s.id, code: s.code, is_in_transit: s.is_in_transit, is_active: s.is_active })).sort((a, b) => a.code.localeCompare(b.code)) };
 
   if (p[0] === 'import' && M === 'POST') {
-    if (p[1] === 'preview') return clone(previewOf(diffImport(cleanRows(body.rows)), String(body.file_sha256 || '')));
+    if (p[1] === 'preview') {
+      const rows = cleanRows(body.rows), byId = roomById();
+      const open = db.sessions.filter(s => s.status === 'open').flatMap(s => s.showroom_ids.map(i => byId.get(i).code));
+      return clone({ ...previewOf(diffImport(rows), String(body.file_sha256 || '')), rooms: roomsOf(rows, open) });
+    }
     if (p.length === 1) { const r = doImport(body); await save(); return r; }
     if (p[2] === 'delete') { const r = deleteImport(Number(p[1])); await save(); return r; }
   }
