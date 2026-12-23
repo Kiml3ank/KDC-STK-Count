@@ -139,7 +139,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-size:14px;f
 .big .of{color:var(--grey)}.big small{font-size:20px;letter-spacing:0}
 .search{display:flex;gap:10px;margin:0}
 .search label{flex:1;height:56px;display:flex;align-items:center;gap:8px;padding:0 12px}
-.search label span{font-size:22px;font-weight:800}
+.search .kb{border:2px solid var(--ink);border-radius:8px;background:#fff;height:44px;min-width:48px;padding:0 6px;font-size:14px;font-weight:800;flex:none}
 .search input{flex:1;border:0;outline:none;padding:0;background:transparent;font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:100%}
 .search input::placeholder{font-size:17px;letter-spacing:0;font-weight:500;text-transform:none;color:var(--grey)}
 .search .go{width:56px;height:56px;flex:none;background:var(--yel);display:flex;align-items:center;justify-content:center;padding:0}
@@ -199,6 +199,7 @@ dt{font-size:12px;font-weight:500;color:var(--mute)}dd{margin:0;font-weight:700;
 .zb[aria-pressed=true]{background:var(--red)}
 .zb.pick[aria-pressed=true]{background:var(--yel)}.zb:disabled{opacity:.45;box-shadow:none}
 .addroom{font-weight:800;font-size:15px;padding:0 12px;height:36px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.offbad{color:var(--dred);font-weight:700}
 .zb.more{border-style:dashed;box-shadow:none;background:transparent}
 .allz{display:flex;flex-direction:column;gap:6px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:10px}
 .allz input{height:44px;border:2px solid var(--ink);border-radius:8px;padding:0 10px;font-size:16px;width:100%}
@@ -253,9 +254,9 @@ en:{langBtn:'ລາວ',loading:'Loading…',upload:'Upload ERP list',uploadHint
  updTitle:'Update ERP list',adminOnly:'Admin only',change:'Change',rowsRead:'{r} rows, {c} columns read',erpDate:'ERP report date',
  colsMatched:'Columns matched, {a} of {b}',notFoundCol:'Not found',showroomInfo:'ShowRoom is the zone: {n} codes found ({list}). Cars in Shipping(CAR) are in transit. If one turns up in the yard, it shows as wrong park so the ERP gets updated.',
  whatChanges:'What changes',newFrames:'New frames',joinNext:'Join the next count',updated:'Updated',updHint:'Showroom, status or booking',gone:'No longer in ERP',goneHint:'Flagged, kept in history',
- unchanged:'Unchanged',nothing:'Nothing to do',seeChanged:'See the {n} changed frames',importN:'Import {n} cars',sameFile:'This exact file was already imported on {d}.',
+ unchanged:'Unchanged',nothing:'Nothing to do',seeChanged:'See the {n} changed frames',offWait:'Getting ready to work offline. Keep this page open with internet.',offYes:'Ready to use offline. Counts are saved on this device.',offNo:'This browser cannot open the app offline. Use Safari or Chrome, not Facebook or LINE.',importN:'Import {n} cars',importStart:'Import and start count, {c} cars',whereCheck:'Where will you check?',whereHint:'Tick the places to start the count right away. Leave empty to only save the list.',sameFile:'This exact file was already imported on {d}.',
  checking:'Checking the file…',saving:'Saving…',imported:'ERP list saved: {n} cars.',
- erpOf:'ERP list of',offline:'Offline, waiting',synced:'Synced',foundLow:'found',searchLabel:'Last 6 of frame',
+ erpOf:'ERP list of',offline:'Offline, waiting',synced:'Synced',foundLow:'found',searchLabel:'Last 6 or car name',kbSwitch:'Switch between numbers and letters',noName:'No car matches {q} on this list.',
  all:'All',missing:'Missing',found:'Found',wrong:'Wrong park',bikes:'Motorbikes',noMatch:'No car ending in {q} on this list. Recheck the frame plate.',
  oneMatch:'1 car matches. Check it, then tap its box.',manyMatch:'{n} cars end in {q}. Tap the right one.',already:'{q} already found by {by}, {z}',markedAt:'{q} found at {z}',wrongAt:'{q} WRONG PARK: ERP {a}, found {b}',
  close:'Close count',report:'Report',engine:'Engine#',booking:'Booking#',where:'Where is it parked?',atSystem:'Where the ERP says',elsewhere:'Or somewhere else',
@@ -285,9 +286,9 @@ lo:{langBtn:'EN',loading:'ກຳລັງໂຫຼດ…',upload:'ອັບໂ�
  updTitle:'ອັບເດດລາຍການ ERP',adminOnly:'ສະເພາະແອັດມິນ',change:'ປ່ຽນ',rowsRead:'ອ່ານ {r} ແຖວ, {c} ຖັນ',erpDate:'ວັນທີລາຍງານ ERP',
  colsMatched:'ຖັນທີ່ກົງກັນ, {a} ຈາກ {b}',notFoundCol:'ບໍ່ພົບ',showroomInfo:'ShowRoom ແມ່ນບ່ອນຈອດ: ພົບ {n} ລະຫັດ ({list}). ລົດໃນ Shipping(CAR) ກຳລັງຂົນສົ່ງ. ຖ້າພົບຢູ່ໃນເດີ່ນ ຈະສະແດງວ່າຈອດຜິດບ່ອນ ເພື່ອໃຫ້ອັບເດດ ERP.',
  whatChanges:'ມີຫຍັງປ່ຽນ',newFrames:'ເລກຖັງໃໝ່',joinNext:'ເຂົ້າໃນການນັບຄັ້ງຕໍ່ໄປ',updated:'ອັບເດດ',updHint:'ໂຊຣູມ, ສະຖານະ ຫຼື ການຈອງ',gone:'ບໍ່ມີໃນ ERP ແລ້ວ',goneHint:'ໝາຍໄວ້, ເກັບໃນປະຫວັດ',
- unchanged:'ບໍ່ປ່ຽນ',nothing:'ບໍ່ຕ້ອງເຮັດຫຍັງ',seeChanged:'ເບິ່ງ {n} ເລກຖັງທີ່ປ່ຽນ',importN:'ນຳເຂົ້າ {n} ຄັນ',sameFile:'ໄຟລ໌ນີ້ນຳເຂົ້າແລ້ວເມື່ອ {d}.',
+ unchanged:'ບໍ່ປ່ຽນ',nothing:'ບໍ່ຕ້ອງເຮັດຫຍັງ',seeChanged:'ເບິ່ງ {n} ເລກຖັງທີ່ປ່ຽນ',offWait:'ກຳລັງກຽມໃຊ້ແບບອອບລາຍ. ເປີດໜ້ານີ້ໄວ້ ແລະ ຕໍ່ອິນເຕີເນັດ.',offYes:'ພ້ອມໃຊ້ແບບອອບລາຍ. ຂໍ້ມູນບັນທຶກໄວ້ໃນເຄື່ອງນີ້.',offNo:'ບຣາວເຊີນີ້ເປີດແບບອອບລາຍບໍ່ໄດ້. ໃຫ້ໃຊ້ Safari ຫຼື Chrome, ບໍ່ແມ່ນ Facebook ຫຼື LINE.',importN:'ນຳເຂົ້າ {n} ຄັນ',importStart:'ນຳເຂົ້າ ແລະ ເລີ່ມນັບ, {c} ຄັນ',whereCheck:'ຈະໄປກວດຢູ່ໃສ?',whereHint:'ເລືອກບ່ອນທີ່ຈະກວດ ເພື່ອເລີ່ມນັບທັນທີ. ຖ້າບໍ່ເລືອກ ຈະບັນທຶກລາຍການຢ່າງດຽວ.',sameFile:'ໄຟລ໌ນີ້ນຳເຂົ້າແລ້ວເມື່ອ {d}.',
  checking:'ກຳລັງກວດໄຟລ໌…',saving:'ກຳລັງບັນທຶກ…',imported:'ບັນທຶກລາຍການ ERP ແລ້ວ: {n} ຄັນ.',
- erpOf:'ລາຍການ ERP ວັນທີ',offline:'ອອບໄລນ໌, ລໍຖ້າ',synced:'ຊິ້ງແລ້ວ',foundLow:'ພົບແລ້ວ',searchLabel:'ເລກຖັງ 6 ໂຕທ້າຍ',
+ erpOf:'ລາຍການ ERP ວັນທີ',offline:'ອອບໄລນ໌, ລໍຖ້າ',synced:'ຊິ້ງແລ້ວ',foundLow:'ພົບແລ້ວ',searchLabel:'ເລກຖັງ 6 ໂຕທ້າຍ ຫຼື ຊື່ລົດ',kbSwitch:'ປ່ຽນແປ້ນພິມ ຕົວເລກ / ຕົວອັກສອນ',noName:'ບໍ່ມີລົດທີ່ກົງກັບ {q} ໃນລາຍການນີ້.',
  all:'ທັງໝົດ',missing:'ຍັງບໍ່ພົບ',found:'ພົບແລ້ວ',wrong:'ຈອດຜິດບ່ອນ',bikes:'ລົດຈັກ',noMatch:'ບໍ່ມີລົດທີ່ລົງທ້າຍດ້ວຍ {q} ໃນລາຍການນີ້. ກວດເລກຖັງຄືນອີກຄັ້ງ.',
  oneMatch:'ພົບ 1 ຄັນ. ກວດເບິ່ງ ແລ້ວແຕະຊ່ອງຂອງລົດ.',manyMatch:'ມີ {n} ຄັນລົງທ້າຍດ້ວຍ {q}. ແຕະຄັນທີ່ຖືກ.',already:'{q} ພົບແລ້ວໂດຍ {by}, {z}',markedAt:'{q} ພົບຢູ່ {z}',wrongAt:'{q} ຈອດຜິດບ່ອນ: ERP {a}, ພົບ {b}',
  close:'ປິດການນັບ',report:'ລາຍງານ',engine:'ເລກຈັກ',booking:'ເລກຈອງ',where:'ລົດຈອດຢູ່ໃສ?',atSystem:'ຢູ່ບ່ອນຕາມ ERP',elsewhere:'ຫຼື ຢູ່ບ່ອນອື່ນ',
@@ -403,6 +404,7 @@ function vHome(){
    <button type="button" class="nb ib" data-act="account" aria-label="${t('account')}">${I.user}</button></div></div>
   ${S.homeStale?`<div class="info red" role="alert">${I.info}<span><b>${esc(t('staleT'))}</b> ${esc(t('staleHint',{t:String(S.home.savedAt||'').slice(0,16)}))}</span></div><button type="button" class="nb btn" data-act="home">${t('retry')}</button>`:''}
   <h1 class="hero">${esc(t('hero'))}</h1>
+  ${LOCAL&&!IN_APK?`<p id="offLine" class="small ${S.offReady==='offNo'?'offbad':'mute'}">${esc(t(S.offReady||'offWait'))}</p>`:''}
   ${open.map(s=>`<div class="controw" data-sid="${s.id}" data-drop="${esc(t('dropAdd'))}"><button type="button" class="cont" data-act="openS" data-id="${s.id}"><span class="nb a"><b>${esc(t('cont',{n:s.name}))}</b><span>${esc(t('progress',{f:s.found_count,t:s.total_cars,w:s.wrong_park_count}))}</span><span>${esc(t('startedLine',{t:String(s.started_at||'').slice(5,16).replace(/^(\d\d)-(\d\d)/,'$2/$1'),by:s.started_by_name||''}))}</span></span><span class="nb p">${I.play}</span></button>${can('admin')?(S.delCard&&S.delCard.id===s.id&&S.delCard.until>Date.now()?`<button type="button" class="nb del arm" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delConfirm'))}">${t('delShort')}</button>`:`<button type="button" class="nb del" data-act="delCard" data-id="${s.id}" aria-label="${esc(t('delCount')+': '+s.name)}" title="${esc(t('delCount'))}">${I.trash}</button>`):''}</div>`).join('')}
   ${h.import?'':`<section class="stack"><p class="small mute">${t(can('admin')?'noErp':'waitAdmin')}</p>${can('admin')?`<label class="nb btn yel">${I.up}${t('upload')}${fileInput}</label>`:''}</section>`}
   ${h.import&&can('admin','checker')?`<section class="stack">
@@ -464,7 +466,7 @@ async function onFile(file){
     const l4={};cars.forEach(c=>{const k=c.frame_no.slice(-6);l4[k]=(l4[k]||0)+1});const shared=Object.values(l4).filter(n=>n>1).reduce((a,n)=>a+n,0);
     if(shared)warn.push(`${shared} cars share their last 6 digits with another car. The count screen asks you to tap the right one.`);
     const preview=await call('POST','import/preview',{rows:cars,file_sha256:sha});
-    S.draft={fileName:file.name,sha,sheet,erpDate,cars,idx,colMap,headerCols:head.filter(c=>String(c).trim()).length,warn,preview};
+    S.draft={fileName:file.name,sha,sheet,erpDate,cars,idx,colMap,headerCols:head.filter(c=>String(c).trim()).length,warn,preview,pick:new Set()};
     S.view='import';render();
   }catch(e){toast((e.message||String(e)));await goHome()}
 }
@@ -490,14 +492,23 @@ function vImport(){
    <div class="tile"><b>${p.unchanged_count}</b><span>${t('unchanged')}</span><small>${t('nothing')}</small></div></div>
    ${p.changes.length?`<details><summary>${esc(t('seeChanged',{n:p.new_count+p.updated_count+p.removed_count}))}</summary>
    ${p.changes.map(c=>`<div class="chg"><b>${esc(c.frame_no.slice(-6))}</b> ${esc(c.frame_no.slice(0,-6))} · ${esc(c.model||'')} · <b>${esc(c.type)}</b>${c.fields.length?' · '+c.fields.map(f=>esc(f.field+': '+(f.old||'—')+' → '+(f.new||'—'))).join(', '):c.showroom?' · '+esc(c.showroom):''}</div>`).join('')}</details>`:''}</section>`}
-  <button type="button" class="nb btn yel" data-act="doImport" ${S.busy?'disabled':''}>${esc(t('importN',{n:d.cars.length}))}</button></div>`;
+  ${(p.rooms||[]).length?`<section class="nb card stack" style="gap:10px"><h3>${t('whereCheck')}</h3><p class="small mute">${t('whereHint')}</p>
+   <div class="zones">${p.rooms.map(r=>`<button type="button" class="zb pick" data-act="impRoom" data-code="${esc(r.code)}" aria-pressed="${d.pick.has(r.code)}" ${r.counting||S.busy?'disabled':''}>${esc(r.code)} · ${r.cars}${r.counting?' · '+esc(t('counting')):''}</button>`).join('')}</div></section>`:''}
+  <button type="button" class="nb btn yel" id="impGo" data-act="doImport" ${S.busy?'disabled':''}>${esc(impLabel(d))}</button></div>`;
 }
+const impLabel=d=>d.pick.size?t('importStart',{c:d.preview.rooms.filter(r=>d.pick.has(r.code)).reduce((n,r)=>n+r.cars,0)}):t('importN',{n:d.cars.length});
 const openNames=()=>(S.home&&S.home.sessions||[]).filter(x=>x.status==='open').map(x=>x.name);
 async function doImport(){
   const d=S.draft;d.erpDate=$('#erpDate').value||d.erpDate;const box=$('#updOpen');d.updOpen=box?box.checked:true;S.busy=true;render();
   try{const r=await call('POST','import',{rows:d.cars,file_name:d.fileName,file_sha256:d.sha,erp_date:d.erpDate,column_map:d.colMap,update_open:d.updOpen});S.draft=null;S.busy=false;
-    const o=r.open_updated;toast(o&&o.sessions?t('openDone',{n:o.sessions,a:o.added,r:o.removed}):box&&!d.updOpen?t('openKeep'):t('imported',{n:r.rows}));await goHome()}
+    const o=r.open_updated;toast(o&&o.sessions?t('openDone',{n:o.sessions,a:o.added,r:o.removed}):box&&!d.updOpen?t('openKeep'):t('imported',{n:r.rows}));if(d.pick.size)await startPicked(d.pick);else await goHome()}
   catch(e){S.busy=false;toast(e.message);render()}
+}
+
+// Places ticked on the upload screen: the count starts as soon as the new list is saved.
+async function startPicked(pick){
+  try{const h=await call('GET','home'),ids=h.showrooms.filter(r=>pick.has(r.code)).map(r=>r.id),r=await call('POST','sessions',{showroom_ids:ids});await openSession(r.id)}
+  catch(e){await goHome();toast(e.session_id?t('busyRoom',{n:e.session_name}):e.message)}
 }
 
 /* ================= counting: state, offline queue, sync ================= */
@@ -528,7 +539,7 @@ async function flush(){
         const ids=new Set(batch.map(e=>e.client_op_id));queue=queue.filter(e=>!ids.has(e.client_op_id));LS.set('queue',queue);
         if(S.sess&&S.sess.session.id===sid)mergeItems(r.items||[]);
       }catch(e){
-        if(e.offline)break;
+        if(e.offline||e.status===507||e.status===503)break; // not saved yet: keep the taps and try again
         // the server refused (closed count, no right): drop these taps so the rest can go
         const ids=new Set(batch.map(e=>e.client_op_id));queue=queue.filter(x=>!ids.has(x.client_op_id));LS.set('queue',queue);toast(e.message);
         if(S.sess)await loadSess(S.sess.session.id,true);
@@ -601,18 +612,25 @@ function renderHead(){
    <div style="flex:1"><h1>${esc(s.session.name)}</h1><p class="sub">${t('erpOf')} ${esc(s.session.erp_date)}${s.session.status==='closed'?' · '+esc(t('closedRO')):''}</p></div>
    ${pend||S.offline?`<span class="pill">${t('offline')} ${pend}</span>`:''}${s.session.status==='open'&&can('admin','checker')?`<button type="button" class="nb addroom" data-act="addRoomsOpen" aria-label="${esc(t('addRoomT'))}">＋ ${esc(t('srShort'))}</button>`:''}${langBtn('ib sm').replace('lang ib sm','lang sm')}</div>
   <div class="row between" style="align-items:flex-end"><p class="big">${c.found}<span class="of">/${c.total}</span><small> ${t('foundLow')}</small></p>${pend||S.offline?'':`<span class="small mute" style="font-weight:600;padding-bottom:6px">${t('synced')}</span>`}</div>
-  <form class="search" id="sform" autocomplete="off"><label class="nb"><span aria-hidden="true">#</span><input id="q" inputmode="numeric" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="${t('searchLabel')}" placeholder="${t('searchLabel')}" value="${esc(S.q)}"></label>
+  <form class="search" id="sform" autocomplete="off"><label class="nb"><button type="button" class="kb" data-act="kb" aria-label="${esc(t('kbSwitch'))}">${S.kbText?'ABC':'123'}</button><input id="q" inputmode="${S.kbText?'text':'numeric'}" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="${t('searchLabel')}" placeholder="${t('searchLabel')}" value="${esc(S.q)}"></label>
   <button type="submit" class="nb go" aria-label="${t('searchLabel')}">${I.search}</button></form>
   <div class="flashslot">${S.flash?`<p class="flash ${S.flash.k}" role="status">${esc(S.flash.m)}</p>`:''}</div>
   <div class="chips">${[['all',t('all')],['missing',t('missing')],['found',t('found')],['wrong',t('wrong')],...(hasQ?[['bikes',t('bikes')]]:[])].map(([k,l])=>`<button type="button" class="chip ${k==='wrong'?'w':''}" data-act="filter" data-v="${k}" aria-pressed="${S.filter===k}">${esc(l)}${k==='bikes'?'':' '+counts[k]}</button>`).join('')}</div>`;
   if(keep){const q=$('#q');q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}
 }
+// Search by frame number or by name: every word must be in the frame, or in the maker, model, colour or car type. "h100 white" finds H-100 WHITE.
+const plain=x=>String(x||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+const nameMatch=(it,q)=>{const w=q.split(' ').map(plain).filter(Boolean),n=plain([it.maker,it.model,it.color,it.car_type].filter(Boolean).join(''));return w.length>0&&w.every(x=>n.includes(x)||it.frame_no.includes(x))};
+const carMatch=(it,q)=>it.frame_no.includes(plain(q))||nameMatch(it,q);
+// true when the text is a car name and not part of a frame number on this list
+const isName=q=>/[A-Z]/.test(q)&&![...S.sess.items.values()].some(it=>it.l6.endsWith(plain(q)))&&[...S.sess.items.values()].some(it=>nameMatch(it,q));
 function renderList(){
   renderHead();
   const l=$('#list');if(!l)return;
   const s=S.sess,ro=s.session.status==='closed'||!can('admin','checker');
   if(S.filter==='bikes'){
-    l.innerHTML=[...s.qty.values()].map(q=>{const pct=q.expected?Math.min(100,Math.round(q.counted/q.expected*100)):0;return`<li class="bike"><div class="row between"><span><b>${esc(q.model)}</b><br><span class="small mute">${esc(q.maker||'')} · ${t('qtyBy')}${q.counted_by_name?' · '+esc(q.counted_by_name)+' '+esc(hm(q.counted_at)):''}</span></span></div>
+    const bq=S.q.trim().toUpperCase();
+    l.innerHTML=[...s.qty.values()].filter(q=>!bq||nameMatch({maker:q.maker,model:q.model,frame_no:''},bq)).map(q=>{const pct=q.expected?Math.min(100,Math.round(q.counted/q.expected*100)):0;return`<li class="bike"><div class="row between"><span><b>${esc(q.model)}</b><br><span class="small mute">${esc(q.maker||'')} · ${t('qtyBy')}${q.counted_by_name?' · '+esc(q.counted_by_name)+' '+esc(hm(q.counted_at)):''}</span></span></div>
      <div class="qty"><button type="button" class="nb" data-act="qm" data-v="${esc(q.model)}" aria-label="${esc(t('lessOne')+' '+q.model)}" ${ro?'disabled':''}>−</button>
      <input type="number" inputmode="numeric" min="0" data-qm="${esc(q.model)}" value="${q.counted}" aria-label="${esc(q.model)}" ${ro?'readonly':''}>
      <button type="button" class="nb" data-act="qp" data-v="${esc(q.model)}" aria-label="${esc(t('plusOne')+' '+q.model)}" ${ro?'disabled':''}>+</button><span class="of">${esc(t('ofN',{n:q.expected}))}</span></div>
@@ -621,9 +639,9 @@ function renderList(){
   }
   const q=S.q.trim().toUpperCase(),f=S.filter;
   let rows=[...s.items.values()].filter(it=>f==='all'||(f==='missing'&&!it.found)||(f==='found'&&it.found)||(f==='wrong'&&isWrong(it)));
-  if(q)rows=rows.filter(it=>it.frame_no.includes(q));
+  if(q)rows=rows.filter(it=>carMatch(it,q));
   rows.sort((a,b)=>(q?(b.frame_no.endsWith(q)-a.frame_no.endsWith(q)):0)||a.l6.localeCompare(b.l6)||a.frame_no.localeCompare(b.frame_no));
-  if(!rows.length){l.innerHTML=`<li class="empty">${q?esc(t('noMatch',{q})):t('none')}</li>`;return}
+  if(!rows.length){l.innerHTML=`<li class="empty">${q?esc(t(/^[0-9]+$/.test(q)?'noMatch':'noName',{q})):t('none')}</li>`;return}
   const max=S.limit||300;
   l.innerHTML=rows.slice(0,max).map(it=>{
     const w=isWrong(it),sub=w?t('erpSays')+code(it.expected_showroom_id):it.found?`${it.color||''}, ${it.checked_by_name||''} ${hm(it.checked_at)}`:`${it.color||''}, ${t('notCounted')}`;
@@ -932,10 +950,12 @@ document.addEventListener('click',async e=>{
     case'startCount':{S.busy=true;render();try{const r=await call('POST','sessions',{showroom_ids:[...S.sel]});S.sel.clear();LS.set('sel',[]);S.busy=false;await openSession(r.id)}catch(err){S.busy=false;if(err.session_id){S.sel.clear();LS.set('sel',[]);toast(t('busyRoom',{n:err.session_name}));await openSession(err.session_id);break}toast(err.message);render()}break}
     case'openS':openSession(id);break;
     case'openR':openReport(id);break;
+    case'impRoom':{const d=S.draft,c=b.dataset.code;if(!d)break;d.pick.has(c)?d.pick.delete(c):d.pick.add(c);b.setAttribute('aria-pressed',d.pick.has(c));$('#impGo').textContent=impLabel(d);break}
     case'doImport':doImport();break;
     case'filter':S.filter=v;S.limit=300;renderList();break;
     case'moreRows':S.limit=1e9;renderList();break;
-    case'tick':{const it=S.sess.items.get(id);if(!it)break;if(it.found){const prev=it.actual_showroom_id;if(addEvent({action:'mark_not_found',item_id:id}))toast(`${it.l6} ${t('notFound')}`,[[t('undo'),()=>{addEvent({action:'set_showroom',item_id:id,showroom_id:prev});renderList()}]])}else{const undo=markFound(it);if(undo){toast(t('markedAt',{q:it.l6,z:code(it.expected_showroom_id)}),[[t('undo'),()=>{undo();renderList()}],[t('changeSpot'),()=>{S.open=it.id;S.showAllZ=false;renderSheet()}]]);if(S.q){S.q='';S.flash=null;renderList();focusQ();break}}}renderList();break}
+    case'kb':S.kbText=!S.kbText;S.q='';S.flash=null;renderList();focusQ();break;
+    case'tick':{const it=S.sess.items.get(id);if(!it)break;const byName=S.q&&isName(S.q);if(it.found){const prev=it.actual_showroom_id;if(addEvent({action:'mark_not_found',item_id:id}))toast(`${it.l6} ${t('notFound')}`,[[t('undo'),()=>{addEvent({action:'set_showroom',item_id:id,showroom_id:prev});renderList()}]])}else{const undo=markFound(it);if(undo){toast(t('markedAt',{q:it.l6,z:code(it.expected_showroom_id)}),[[t('undo'),()=>{undo();renderList()}],[t('changeSpot'),()=>{S.open=it.id;S.showAllZ=false;renderSheet()}]]);if(S.q&&!byName){S.q='';S.flash=null;renderList();focusQ();break}}}renderList();break}
     case'car':S.open=id;S.showAllZ=false;S.zq='';renderSheet();break;
     case'closeCar':closeCar();break;
     case'pickZ':{const it=S.sess.items.get(S.open),z=Number(b.dataset.z);if(it&&z){if(addEvent({action:'set_showroom',item_id:it.id,showroom_id:z})){if(navigator.vibrate)try{navigator.vibrate(30)}catch(err){}S.showAllZ=false;S.zq='';renderSheet();renderList()}}break}
@@ -981,13 +1001,13 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   const x=e.target;
-  if(x.id==='q'){S.q=x.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,17);S.limit=300;if(S.filter==='bikes')S.filter='all';renderList();if(S.q.length===6&&S.sess.session.status==='open'&&can('admin','checker'))quick(S.q)}
+  if(x.id==='q'){S.q=x.value.toUpperCase().replace(/[^0-9A-Z \-./]/g,'').replace(/^ +/,'').slice(0,30);S.limit=300;if(S.filter==='bikes'&&/^[0-9]/.test(S.q))S.filter='all';renderList();if(S.q.length===6&&!isName(S.q)&&S.sess.session.status==='open'&&can('admin','checker'))quick(S.q)}
   else if(x.id==='zq'){S.zq=x.value;const pos=x.selectionStart;renderSheet();const z=$('#zq');if(z){z.focus();try{z.setSelectionRange(pos,pos)}catch(err){}}}
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,fd=Object.fromEntries(new FormData(f));
   if(f.id==='sform'){
-    const q=S.q;if(!q)return;const hits=[...S.sess.items.values()].filter(it=>it.frame_no.endsWith(q));const any=hits.length?hits:[...S.sess.items.values()].filter(it=>it.frame_no.includes(q));
+    const q=S.q.trim();if(!q)return;if(S.filter==='bikes'||isName(q)){document.activeElement.blur();return}const hits=[...S.sess.items.values()].filter(it=>it.frame_no.endsWith(q));const any=hits.length?hits:[...S.sess.items.values()].filter(it=>it.frame_no.includes(q));
     if(any.length===1){S.open=any[0].id;S.q='';S.showAllZ=false;renderList();renderSheet()}else if(!any.length){setFlash('bad',t('noMatch',{q}));renderHead()}
   }
   else if(f.id==='loginForm'||f.id==='setupForm'){
@@ -1011,8 +1031,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();i
 // Android back button: close the car panel, then go home; only leave the app from home.
 window.kdcBack=()=>{if(S.open||S.addRooms){closeCar();return true}if(['count','report','import','account'].includes(S.view)){clearTimeout(pollT);goHome();return true}return false};
 /* ================= start ================= */
+const IN_APK=location.hostname==='appassets.androidplatform.net';
+function offState(k){S.offReady=k;const el=$('#offLine');if(el){el.textContent=t(k);el.className='small '+(k==='offNo'?'offbad':'mute')}}
 async function init(){
-  if(!LOCAL&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // The Android app carries its own files; every browser needs the service worker to open without internet.
+  if(!IN_APK){
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{offState('offNo')});navigator.serviceWorker.ready.then(()=>offState('offYes')).catch(()=>{})}
+    else offState('offNo');
+  }
   try{
     const st=await call('GET','status');
     if(!st.has_users){S.view='setup';render();return}

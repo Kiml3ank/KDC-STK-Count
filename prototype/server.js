@@ -250,6 +250,13 @@ function diffImport(rows) {
   for (const v of cur.values()) if (v.in_erp && !inFile.has(v.frame_no)) res.removed.push({ v });
   return res;
 }
+// The showrooms in a new file, biggest first, for picking where to count on the upload screen. counting = already in an open count.
+function roomsOf(rows, openCodes) {
+  const kinds = roomKinds(rows), n = new Map(), busy = new Set();
+  for (const r of rows) if (r.showroom) n.set(r.showroom, (n.get(r.showroom) || 0) + 1);
+  for (const c of openCodes) for (const x of [c, ...Object.values(roomMoves(c, kinds) || {})]) busy.add(x);
+  return [...n].map(([code, cars]) => ({ code, cars, counting: busy.has(code) })).sort((a, b) => b.cars - a.cars || a.code.localeCompare(b.code));
+}
 function previewOf(d, sha) {
   const short = x => ({ frame_no: (x.r || x.v).frame_no, model: (x.r || x.v).model, showroom: x.r ? x.r.showroom : x.v.showroom,
     fields: (x.fields || []).map(f => ({ field: f.field, old: f.old, new: f.new })) });
@@ -693,7 +700,11 @@ async function api(req, res, url) {
 
   if (p[0] === 'import' && M === 'POST') {
     need(u, 'admin');
-    if (p[1] === 'preview') return send(res, 200, previewOf(diffImport(cleanRows(body.rows)), String(body.file_sha256 || '')));
+    if (p[1] === 'preview') {
+      const rows = cleanRows(body.rows);
+      const open = all("SELECT DISTINCT s.code FROM count_session_showrooms r JOIN showrooms s ON s.id=r.showroom_id JOIN count_sessions c ON c.id=r.session_id WHERE c.status='open'").map(r => r.code);
+      return send(res, 200, { ...previewOf(diffImport(rows), String(body.file_sha256 || '')), rooms: roomsOf(rows, open) });
+    }
     if (p.length === 1) return send(res, 200, doImport(u, body, ip));
     if (p[2] === 'delete') return send(res, 200, deleteImport(u, Number(p[1]), ip));
   }

@@ -40,7 +40,8 @@ flowchart TD
    - **Columns matched**: Frame# and ShowRoom must be found.
    - **What changes** since the last file: new frames, updated cars, cars gone from the ERP.
    - **Warnings**: duplicate frames, or frame numbers that aren't 17 characters.
-4. Tap **Import**.
+4. Under **Where will you check?** tick the places to count, and the count starts right after the import. Leave it empty to only save the list.
+5. Tap **Import**.
    - If a count is still open, leave **Move the open count to this file** ticked. The count switches to the new list, and every car already ticked stays ticked.
 
 ### 2. Start a count (admin or checker)
