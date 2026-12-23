@@ -89,7 +89,29 @@ function cleanRows(rows) {
     out.push(o);
   }
   if (!out.length) fail(400, 'No frame numbers found');
-  return out;
+  return splitRooms(out);
+}
+// Cars and motorbikes of one showroom are counted separately, like the "TP CAR" and "TP MC." sheets of the ERP report:
+// a showroom with both becomes "<code> CAR" and "<code> MC". The Main sheet itself only says "TP".
+const roomKinds = rows => {
+  const m = new Map();
+  for (const r of rows) if (r.showroom) m.set(r.showroom, (m.get(r.showroom) || new Set()).add(isBike(r.car_type) ? 'MC' : 'CAR'));
+  return m;
+};
+function splitRooms(rows) {
+  const kinds = roomKinds(rows);
+  for (const r of rows) if (r.showroom && kinds.get(r.showroom).size > 1) r.showroom += isBike(r.car_type) ? ' MC' : ' CAR';
+  return rows;
+}
+// Where a showroom went when a new file splits it or joins it back: { CAR: code, MC: code }, or null if it is unchanged or gone.
+function roomMoves(code, kinds) {
+  if (kinds.has(code)) return null;
+  const m = code.match(/^(.*) (CAR|MC)$/), base = m ? m[1] : code, to = {};
+  for (const k of m ? [m[2]] : ['CAR', 'MC']) {
+    if (kinds.has(base + ' ' + k)) to[k] = base + ' ' + k;
+    else if (kinds.has(base) && kinds.get(base).has(k)) to[k] = base;
+  }
+  return Object.keys(to).length ? to : null;
 }
 function diffImport(rows) {
   const R = roomById();
@@ -152,6 +174,7 @@ function doImport(body) {
   for (const x of [...d.updated, ...d.returned]) set(V.get(x.r.frame_no), x.r);
   for (const r of rows) V.get(r.frame_no).last_import_id = imp;
   for (const { v } of d.removed) { const x = V.get(v.frame_no); x.in_erp = 0; x.updated_at = t; }
+  followRooms(rows, t, body.update_open !== false);
   // corrections waiting for the ERP are done once the ERP shows the new showroom
   const byId = vehById();
   let applied = 0;
@@ -161,6 +184,34 @@ function doImport(body) {
   }
   const sync = body.update_open === false ? { sessions: 0, added: 0, removed: 0 } : syncOpenSessions(imp, erpDate, t);
   return { id: imp, rows: rows.length, corrections_applied: applied, open_updated: sync };
+}
+// Same as server.js: open counts and waiting corrections follow a showroom that was split or joined back.
+function followRooms(rows, t, updateOpen) {
+  const kinds = roomKinds(rows), R = roomById();
+  const autoName = ids => { const c = ids.map(i => R.get(i).code).sort(); return c.length > 3 ? c.slice(0, 3).join(', ') + ` +${c.length - 3}` : c.join(', '); };
+  for (const room of [...db.showrooms]) {
+    const to = roomMoves(room.code, kinds);
+    room.is_active = to ? 0 : 1; // a replaced code stays for old reports but is not offered any more
+    if (!to) continue;
+    const car = to.CAR ? showroomId(to.CAR, t) : null, ids = [...new Set(Object.values(to).map(c => showroomId(c, t)))];
+    if (car) for (const c of db.corrections) if (c.status === 'pending_erp') {
+      if (c.from_showroom_id === room.id) c.from_showroom_id = car;
+      if (c.to_showroom_id === room.id) c.to_showroom_id = car;
+    }
+    if (!updateOpen) continue;
+    const open = db.sessions.filter(s => s.status === 'open'), openIds = new Set(open.map(s => s.id));
+    if (car) for (const it of db.items) if (openIds.has(it.session_id) && (it.expected_showroom_id === room.id || it.actual_showroom_id === room.id)) {
+      if (it.expected_showroom_id === room.id) it.expected_showroom_id = car;
+      if (it.actual_showroom_id === room.id) it.actual_showroom_id = car;
+      it.updated_at = t;
+    }
+    for (const s of open) if (s.showroom_ids.includes(room.id)) {
+      const auto = s.name === autoName(s.showroom_ids);
+      const free = ids.filter(i => !open.some(o => o !== s && o.showroom_ids.includes(i)));
+      s.showroom_ids = [...new Set([...s.showroom_ids.filter(i => i !== room.id), ...free])];
+      if (auto && s.showroom_ids.length) s.name = autoName(s.showroom_ids);
+    }
+  }
 }
 // Same as server.js: deletes the ERP car list; counts and reports keep the cars they show.
 function deleteImport(id) {
@@ -386,7 +437,7 @@ async function call(method, url, body) {
     });
     return clone({ import: imp ? { ...imp, imported_by_name: me.display_name } : null, showrooms, sessions });
   }
-  if (R === 'showrooms' && M === 'GET') return { showrooms: db.showrooms.filter(s => s.is_active).map(s => ({ id: s.id, code: s.code, is_in_transit: s.is_in_transit })).sort((a, b) => a.code.localeCompare(b.code)) };
+  if (R === 'showrooms' && M === 'GET') return { showrooms: db.showrooms.map(s => ({ id: s.id, code: s.code, is_in_transit: s.is_in_transit, is_active: s.is_active })).sort((a, b) => a.code.localeCompare(b.code)) };
 
   if (p[0] === 'import' && M === 'POST') {
     if (p[1] === 'preview') return clone(previewOf(diffImport(cleanRows(body.rows)), String(body.file_sha256 || '')));
