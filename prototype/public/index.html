@@ -560,7 +560,7 @@ async function poll(){
   clearTimeout(pollT);
   if(S.view==='count'||S.view==='report'){
     const s=S.sess;
-    if(s&&!document.hidden){try{const d=await call('GET',`sessions/${s.session.id}/changes?since=${encodeURIComponent(s.since)}`);s.since=d.server_time;const was=s.session.status;if(d.session.erp_import_id!==s.session.erp_import_id){await loadSess(s.session.id,true);if(S.view==='count'){renderHead();renderList()}else render();pollT=setTimeout(poll,3000);return}s.session=d.session;mergeItems(d.items,d.qty);
+    if(s&&!document.hidden){try{const d=await call('GET',`sessions/${s.session.id}/changes?since=${encodeURIComponent(s.since)}`);s.since=d.server_time;const was=s.session.status;if(d.session.erp_import_id!==s.session.erp_import_id){await loadShowrooms();await loadSess(s.session.id,true);if(S.view==='count'){renderHead();renderList()}else render();pollT=setTimeout(poll,3000);return}s.session=d.session;mergeItems(d.items,d.qty);
       if(d.items.length||d.qty.length||was!==d.session.status){if(S.view==='count'){renderHead();renderList();if(S.open&&!(document.activeElement&&document.activeElement.id==='note'))renderSheet()}else render()}}catch(e){if(e.merged_into){toast(t('mergedAway'));await loadSess(e.merged_into,true);render()}else if(S.view==='count')renderHead()}}
   }
   pollT=setTimeout(poll,document.hidden?15000:3000);
@@ -573,6 +573,10 @@ async function openSession(id,view){
 }
 async function loadShowrooms(){try{const r=await call('GET','showrooms');S.showrooms=r.showrooms;LS.set('showrooms',r.showrooms)}catch(e){S.showrooms=LS.get('showrooms')||[]}}
 const code=id=>{const r=S.sess&&S.sess.showrooms.get(id);return r?r.code:'—'};
+// "TP CAR" and "TP MC" are both "TP" in the ERP: files for the ERP team use the ERP's own code.
+const erpCode=c=>String(c||'').replace(/ (CAR|MC)$/,'');
+// Where a car can be put: not the motorbike half of a showroom, nor a code the newest file replaced.
+const placeable=r=>!r||(r.is_active!==0&&!/ MC$/.test(r.code));
 const isWrong=it=>!!(it.found&&it.actual_showroom_id&&it.expected_showroom_id&&it.actual_showroom_id!==it.expected_showroom_id);
 function totals(){
   const s=S.sess,items=[...s.items.values()];let total=items.length,found=0,wrong=0;
@@ -654,9 +658,9 @@ function renderSheet(){
   if(!S.open||!s){sh.hidden=true;sh.innerHTML='';return}
   const it=s.items.get(S.open);if(!it){S.open=null;sh.hidden=true;return}
   const ro=s.session.status==='closed'||!can('admin','checker'),w=isWrong(it),atSys=!!(it.found&&it.actual_showroom_id===it.expected_showroom_id);
-  const quickZ=s.session.showroom_ids.filter(id=>id!==it.expected_showroom_id);
+  const quickZ=s.session.showroom_ids.filter(id=>id!==it.expected_showroom_id&&placeable(s.showrooms.get(id)));
   if(w&&!quickZ.includes(it.actual_showroom_id))quickZ.unshift(it.actual_showroom_id);
-  const zq=S.zq.trim().toUpperCase(),allZ=[...s.showrooms.values()].filter(r=>!zq||r.code.toUpperCase().includes(zq));
+  const zq=S.zq.trim().toUpperCase(),allZ=[...s.showrooms.values()].filter(r=>placeable(r)&&(!zq||r.code.toUpperCase().includes(zq)));
   sh.innerHTML=`<button type="button" class="bd" data-act="closeCar" aria-label="Close car panel"></button>
   <section aria-label="Car details" role="dialog" aria-modal="true">
    <div class="row between" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:2px"><h2 class="p4">${esc(it.l6)}</h2>
@@ -669,7 +673,7 @@ function renderSheet(){
     <button type="button" class="nb sysbtn" data-act="pickZ" data-z="${it.expected_showroom_id||''}" aria-pressed="${atSys}" ${ro?'disabled':''}><span><small>${t('atSystem')}</small><b>${esc(code(it.expected_showroom_id))}</b></span>${I.check.replace('width="18" height="18"','width="22" height="22"')}</button>
     <span class="small mute" style="font-weight:600">${t('elsewhere')}</span>
     <div class="zones">${quickZ.map(id=>`<button type="button" class="zb" data-act="pickZ" data-z="${id}" aria-pressed="${!!(it.found&&it.actual_showroom_id===id)}" ${ro?'disabled':''}>${esc(code(id))}</button>`).join('')}
-     ${S.showAllZ?'':`<button type="button" class="zb more" data-act="allZ" ${ro?'disabled':''}>${esc(t('allN',{n:s.showrooms.size}))}</button>`}</div>
+     ${S.showAllZ?'':`<button type="button" class="zb more" data-act="allZ" ${ro?'disabled':''}>${esc(t('allN',{n:[...s.showrooms.values()].filter(placeable).length}))}</button>`}</div>
     ${S.showAllZ?`<div class="allz"><label class="fld" style="color:#000">${t('searchZone')}<input id="zq" value="${esc(S.zq)}" placeholder="YARD-A, SR-NORTH" autocomplete="off"></label>
      <div class="lst">${allZ.map(r=>`<button type="button" data-act="pickZ" data-z="${r.id}">${esc(r.code)}</button>`).join('')}</div></div>`:''}</div>
    <label class="fld" style="color:#000">${t('note')}<input id="note" value="${esc(it.note||'')}" ${ro?'readonly':''}></label>
@@ -740,7 +744,7 @@ const remark=i=>!i.found?(i.note||''):[`Found ${code(i.actual_showroom_id)}${isW
 function buildXlsx(){
   const s=S.sess,items=[...s.items.values()].sort((a,b)=>a.l6.localeCompare(b.l6)),wb=XLSX.utils.book_new();
   const head=['NO.','Frame#','Engine#','Maker','Car Type','Model','Color','Gear','NEW/USED','ShowRoom','Status','Booking#','CHECK','REMARK FROM SR CHECKING','Checked by','Checked at'];
-  const main=[head,...items.map((i,n)=>[n+1,i.frame_no,i.engine_no||'',i.maker||'',i.car_type||'',i.model||'',i.color||'',i.gear||'',i.new_used||'',code(i.expected_showroom_id),i.expected_erp_status||'',i.booking_no||'',i.found?'FOUND':'MISSING',remark(i),i.found?i.checked_by_name||'':'',i.found?String(i.checked_at||'').slice(0,16):''])];
+  const main=[head,...items.map((i,n)=>[n+1,i.frame_no,i.engine_no||'',i.maker||'',i.car_type||'',i.model||'',i.color||'',i.gear||'',i.new_used||'',erpCode(code(i.expected_showroom_id)),i.expected_erp_status||'',i.booking_no||'',i.found?'FOUND':'MISSING',remark(i),i.found?i.checked_by_name||'':'',i.found?String(i.checked_at||'').slice(0,16):''])];
   const ws=XLSX.utils.aoa_to_sheet(main);ws['!cols']=head.map((_,i)=>({wch:i===1?20:i===13?40:12}));XLSX.utils.book_append_sheet(wb,ws,'Main');
   if(s.qty.size)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Model','Maker','In ERP','Counted','Missing','Counted by','Counted at'],...[...s.qty.values()].map(q=>[q.model,q.maker||'',q.expected,q.counted,Math.max(q.expected-q.counted,0),q.counted_by_name||'',String(q.counted_at||'').slice(0,16)])]),'Motorbikes');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summaryText().split('\n').map(l=>[l])),'Summary');
@@ -787,7 +791,7 @@ async function delS(){
 }
 function exportCorr(){
   const c=S.corr||[],name=fileBase().replace('_Stock_Count_','_Showroom_Corrections_')+'.xlsx',wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Frame#','Model','Color','ERP ShowRoom','Found in','Checked by','Checked at','Note','Status'],...c.map(x=>[x.frame_no,x.model||'',x.color||'',x.from_code||'',x.to_code,x.checked_by_name||'',String(x.checked_at||'').slice(0,16),x.note||'',x.status==='applied'?'Fixed in ERP':'Waiting for ERP'])]),'Corrections');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Frame#','Model','Color','ERP ShowRoom','Found in','Checked by','Checked at','Note','Status'],...c.map(x=>[x.frame_no,x.model||'',x.color||'',erpCode(x.from_code),erpCode(x.to_code),x.checked_by_name||'',String(x.checked_at||'').slice(0,16),x.note||'',x.status==='applied'?'Fixed in ERP':'Waiting for ERP'])]),'Corrections');
   download(name,XLSX.write(wb,{bookType:'xlsx',type:'array'}));logExport('corrections',name);
 }
 

@@ -44,7 +44,7 @@ flowchart TD
    - If a count is still open, leave **Move the open count to this file** ticked. The count switches to the new list, and every car already ticked stays ticked.
 
 ### 2. Start a count (admin or checker)
-1. On the home screen, tick the showrooms to count. Each card shows how many cars it has.
+1. On the home screen, tick the showrooms to count. Each card shows how many cars it has. A showroom with both cars and motorbikes has two cards, e.g. **TP CAR** and **TP MC**.
 2. Tap **Start count**.
    - Each showroom can be in only one open count. If one is already open, the app opens it instead of making a second one.
    - To continue later, tap the **Continue** card. It shows when the count was started and by whom.

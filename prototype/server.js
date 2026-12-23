@@ -207,7 +207,29 @@ function cleanRows(rows) {
     out.push(o);
   }
   if (!out.length) fail(400, 'No frame numbers found');
-  return out;
+  return splitRooms(out);
+}
+// Cars and motorbikes of one showroom are counted separately, like the "TP CAR" and "TP MC." sheets of the ERP report:
+// a showroom with both becomes "<code> CAR" and "<code> MC". The Main sheet itself only says "TP".
+const roomKinds = rows => {
+  const m = new Map();
+  for (const r of rows) if (r.showroom) m.set(r.showroom, (m.get(r.showroom) || new Set()).add(isBike(r.car_type) ? 'MC' : 'CAR'));
+  return m;
+};
+function splitRooms(rows) {
+  const kinds = roomKinds(rows);
+  for (const r of rows) if (r.showroom && kinds.get(r.showroom).size > 1) r.showroom += isBike(r.car_type) ? ' MC' : ' CAR';
+  return rows;
+}
+// Where a showroom went when a new file splits it or joins it back: { CAR: code, MC: code }, or null if it is unchanged or gone.
+function roomMoves(code, kinds) {
+  if (kinds.has(code)) return null;
+  const m = code.match(/^(.*) (CAR|MC)$/), base = m ? m[1] : code, to = {};
+  for (const k of m ? [m[2]] : ['CAR', 'MC']) {
+    if (kinds.has(base + ' ' + k)) to[k] = base + ' ' + k;
+    else if (kinds.has(base) && kinds.get(base).has(k)) to[k] = base;
+  }
+  return Object.keys(to).length ? to : null;
 }
 // Compares a file with the vehicles table. Used for the preview and for the real import.
 function diffImport(rows) {
@@ -281,6 +303,7 @@ function doImport(user, body, ip) {
       run('UPDATE vehicles SET in_erp=0, updated_at=? WHERE id=?', t, v.id);
       chg.run(imp, v.id, 'removed', null, null, null);
     }
+    followRooms(rows, t, body.update_open !== false);
     // Corrections waiting for the ERP: done once the ERP shows the new showroom.
     const applied = run(`UPDATE showroom_corrections SET status='applied', resolved_import_id=?, resolved_at=?
       WHERE status='pending_erp' AND to_showroom_id = (SELECT showroom_id FROM vehicles WHERE vehicles.id = showroom_corrections.vehicle_id)`, imp, t).changes;
@@ -288,6 +311,32 @@ function doImport(user, body, ip) {
     audit(user, 'erp.import', 'erp_import', imp, null, { file: body.file_name, erp_date: erpDate, rows: rows.length, new: d.added.length, removed: d.removed.length, corrections_applied: applied }, ip);
     return { id: imp, rows: rows.length, corrections_applied: Number(applied), open_updated: sync };
   });
+}
+
+// When a new file splits a showroom into "<code> CAR" and "<code> MC", or joins them back, open counts and
+// waiting corrections follow it, so ticks don't turn into wrong parks.
+function followRooms(rows, t, updateOpen) {
+  const kinds = roomKinds(rows);
+  const codesOf = sid => all('SELECT s.code FROM count_session_showrooms r JOIN showrooms s ON s.id=r.showroom_id WHERE r.session_id=?', sid).map(r => r.code).sort();
+  for (const room of all('SELECT id, code FROM showrooms')) {
+    const to = roomMoves(room.code, kinds);
+    run('UPDATE showrooms SET is_active=? WHERE id=?', to ? 0 : 1, room.id); // a replaced code stays for old reports but is not offered any more
+    if (!to) continue;
+    const car = to.CAR ? showroomId(to.CAR, t) : null, ids = [...new Set(Object.values(to).map(c => showroomId(c, t)))];
+    if (car) for (const f of ['from_showroom_id', 'to_showroom_id'])
+      run(`UPDATE showroom_corrections SET ${f}=? WHERE ${f}=? AND status='pending_erp'`, car, room.id);
+    if (!updateOpen) continue;
+    if (car) for (const f of ['expected_showroom_id', 'actual_showroom_id'])
+      run(`UPDATE count_items SET ${f}=?, updated_at=? WHERE ${f}=? AND session_id IN (SELECT id FROM count_sessions WHERE status='open')`, car, t, room.id);
+    for (const s of all(`SELECT s.id, s.name FROM count_sessions s JOIN count_session_showrooms r ON r.session_id=s.id WHERE s.status='open' AND r.showroom_id=?`, room.id)) {
+      const auto = s.name === countName(codesOf(s.id));
+      run('DELETE FROM count_session_showrooms WHERE session_id=? AND showroom_id=?', s.id, room.id);
+      for (const i of ids) if (!one(`SELECT 1 AS x FROM count_session_showrooms r JOIN count_sessions s ON s.id=r.session_id WHERE s.status='open' AND r.showroom_id=?`, i))
+        run('INSERT INTO count_session_showrooms(session_id,showroom_id) VALUES(?,?)', s.id, i);
+      const codes = codesOf(s.id);
+      if (auto && codes.length) run('UPDATE count_sessions SET name=? WHERE id=?', countName(codes), s.id);
+    }
+  }
 }
 
 // The list in use is the file the cars marked in_erp came from. No such cars = the list was deleted (or never uploaded).
@@ -640,7 +689,7 @@ async function api(req, res, url) {
     for (const s of sessions) if (s.status === 'open') { const tt = liveTotals(s.id); Object.assign(s, { total_cars: tt.total, found_count: tt.found, missing_count: tt.missing, wrong_park_count: tt.wrong }); }
     return send(res, 200, { import: imp || null, showrooms, sessions });
   }
-  if (R === 'showrooms' && M === 'GET') return send(res, 200, { showrooms: all('SELECT id, code, is_in_transit FROM showrooms WHERE is_active=1 ORDER BY sort_order, code') });
+  if (R === 'showrooms' && M === 'GET') return send(res, 200, { showrooms: all('SELECT id, code, is_in_transit, is_active FROM showrooms ORDER BY sort_order, code') });
 
   if (p[0] === 'import' && M === 'POST') {
     need(u, 'admin');
